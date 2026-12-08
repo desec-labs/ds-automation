@@ -1,0 +1,161 @@
+<!--
+  Body of the "Getting Started" guide. build.py wraps it in the page layout;
+  {{contact}} and {{table}} are replaced with links. Change the date when you
+  edit the guide.
+  updated: 2026-12-08
+-->
+<p class="audience">
+  This guide is written for registries and other operators of parent zones who
+  are considering DS automation. “You” means the parent.
+</p>
+
+<p>
+  <a href="https://www.rfc-editor.org/rfc/rfc10026">RFC 10026</a> (BCP 246) isn’t a protocol spec. It assumes you already
+  know the protocols and answers the policy questions a parent has to settle.
+  Most of the preparation is understanding the four RFCs underneath it.
+</p>
+
+<h2>The core idea</h2>
+<p>
+  The child’s DNS operator publishes CDS and/or CDNSKEY records at the child
+  apex, stating which DS set it wants. You (or a registrar) pick them up, check
+  them, and publish the DS. RFC 7344, 8078 and 9615 together form this
+  mechanism, which the RFC calls “DS automation”. Registrants and registrars
+  drop out of the loop for rollovers and operator changes. That loop is where
+  manual DS handling usually breaks.
+</p>
+
+<h2>The building blocks</h2>
+<ul>
+  <li>
+    <strong><a href="https://www.rfc-editor.org/rfc/rfc7344">RFC 7344</a> (CDS/CDNSKEY):</strong>
+    covers updates to an already-secure delegation. The request is trusted
+    because it’s signed by a key that the current DS already points to. This
+    handles rollovers and algorithm changes.
+  </li>
+  <li>
+    <strong><a href="https://www.rfc-editor.org/rfc/rfc8078">RFC 8078</a>:</strong>
+    adds the delete signal (<code>CDS 0 0 0 00</code> / <code>CDNSKEY 0 3 0 AA==</code>)
+    for going insecure. It also defines some initial-enrollment options that
+    are mostly unauthenticated, such as accepting after a delay.
+  </li>
+  <li>
+    <strong><a href="https://www.rfc-editor.org/rfc/rfc9615">RFC 9615</a> (authenticated bootstrapping):</strong>
+    solves the hard case, the first DS for an unsigned delegation, where
+    there’s no chain of trust to validate against.
+    <ul>
+      <li>
+        For each nameserver, the DNS operator also publishes the CDS/CDNSKEY
+        under <code>_dsboot.&lt;child&gt;._signal.&lt;ns-hostname&gt;</code>,
+        which sits in the operator’s own signed zone.
+      </li>
+      <li>
+        You validate those records via DNSSEC and check that they match what
+        the child serves.
+      </li>
+      <li>
+        Limitation: every NS hostname must be in a secure zone, and none can be
+        inside the child itself.
+      </li>
+    </ul>
+  </li>
+  <li>
+    <strong><a href="https://www.rfc-editor.org/rfc/rfc9859">RFC 9859</a> (Generalized NOTIFY):</strong>
+    scanning may not be optimal (timing, scaling). To work around that, you can
+    publish a DSYNC record under <code>_dsync.&lt;your-tld&gt;</code> that
+    points to an endpoint. Child operators then send NOTIFY(CDS) when something
+    changes. The NOTIFY can carry a Report-Channel option, so you can send
+    errors back using <a href="https://www.rfc-editor.org/rfc/rfc9567">RFC 9567</a> error reporting.
+  </li>
+</ul>
+
+<h2>RFC 10026 requirements</h2>
+<p>
+  To comply at all, you must support both bootstrapping (RFC 9615) and ongoing
+  updates (RFC 7344/8078). The document covers four topics, each with
+  recommendations followed by analysis. Appendix A collects every
+  recommendation in one place. The main points:
+</p>
+<ul>
+  <li>
+    <strong>Acceptance checks:</strong>
+    <ul>
+      <li>
+        You must query each authoritative nameserver separately, require
+        identical answers, and require CDS and CDNSKEY to describe the same
+        keys (<a href="https://www.rfc-editor.org/rfc/rfc9975">RFC 9975</a>). You must also check that the resulting DS set keeps
+        validation working, and cancel the update if either check fails.
+      </li>
+      <li>
+        After publishing a new DS set, lower its TTL to 5–15 minutes so a bad
+        change can be rolled back quickly. Restore the normal TTL later, but
+        only after the previous DS RRset’s TTL has expired.
+      </li>
+      <li>
+        NOTIFY is the preferred way to learn about changes; periodic scanning
+        is a weaker fallback because it adds delay and scales poorly for large
+        zones.
+      </li>
+    </ul>
+  </li>
+  <li>
+    <strong>Reporting:</strong>
+    <ul>
+      <li>
+        Send errors to the DNS operator and technical contact first. Involve
+        the registrant only if the problem persists for a prolonged period,
+        such as three days.
+      </li>
+      <li>
+        In the RRR model, a registry doing automation should tell the registrar
+        about every DS change via the EPP Change Poll Extension
+        (<a href="https://www.rfc-editor.org/rfc/rfc8590">RFC 8590</a>) or a similar channel.
+      </li>
+    </ul>
+  </li>
+  <li>
+    <strong>Locks:</strong>
+    As DS updates are authenticated maintenance and not an unauthorized change,
+    neither a registrar update lock (<code>clientUpdateProhibited</code>) nor a
+    registry update lock (<code>serverUpdateProhibited</code>) alone may
+    suspend automation. .ch, .cz and .li already operate this way; see the
+    {{table}}.
+  </li>
+  <li>
+    <strong>Multiple parties and suspension:</strong>
+    <ul>
+      <li>
+        You must keep a manual channel for cases such as lost signing keys or
+        an uncooperative operator.
+      </li>
+      <li>
+        An automated delete signal does not suspend automation. A removal
+        requested via EPP or a web form should suspend it until a new DS set is
+        provisioned, so the domain isn’t silently re-bootstrapped.
+      </li>
+    </ul>
+  </li>
+</ul>
+
+<h2>Decisions to think about before you read</h2>
+<ul>
+  <li>
+    <strong>Which record type you consume:</strong> this decides whether you or
+    the child operator controls the digest type. If you would like to talk the
+    choice through, {{contact}}.
+  </li>
+  <li>
+    <strong>Discovery:</strong> whether to run a NOTIFY endpoint and publish
+    DSYNC, with or without scanning as a fallback.
+  </li>
+  <li>
+    <strong>Audit logging:</strong> the RFC recommends a structured record of
+    every decision, including the timestamp, the triggering records, the
+    nameservers consulted, and the outcome.
+  </li>
+  <li>
+    <strong>Local policy:</strong> it may override the recommendations, for
+    example under national cryptographic rules, but you have to mitigate any
+    problems the deviation causes.
+  </li>
+</ul>

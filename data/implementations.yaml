@@ -1,0 +1,281 @@
+# DS automation implementations, as provided by each operator.
+#
+# This file is the single source for the table on
+# https://labs.desec.io/ds-automation/ -- run build.py to regenerate the page.
+#
+# Cell values
+#   yes         supported                          shown as  ✓
+#   no          not supported                      shown as  ✗
+#   planned     planned, not yet in production     shown as (✓)
+#   planned-no  planned launch without the feature shown as (✗)
+#   (omit the row for an operator when it does not apply)
+#
+# A cell is either a bare value (`rfc8078: yes`) or a mapping with any of
+#   value:     one of the values above
+#   note:      short qualifier shown under the mark; `backticks` become code
+#   footnotes: list of footnote texts; numbered automatically in table order
+# Rows of kind "text" (such as launch) take a plain string instead.
+#
+# A row that needs no support of its own on one side says so with
+#   implied: {child: "text shown across that side's columns"}
+# Operators on that side then have no cell in that row. A row or group that
+# does not concern a side at all can explain why with
+#   not_applicable: {child: "text shown greyed out"}
+
+# Date the information was last reviewed (YYYY-MM-DD).
+updated: 2026-12-08
+
+rows:
+  - id: launch
+    kind: text
+    label: Launch
+
+  - id: rfc7344
+    rfc: 7344
+    year: 2014
+    parent: CDS/CDNSKEY scanning
+    child: CDS/CDNSKEY publication
+
+  - id: rfc8078
+    rfc: 8078
+    year: 2017
+    label: Bootstrapping
+    implied:
+      child: nothing needed beyond CDS/CDNSKEY publication
+
+  - id: rfc9615
+    rfc: 9615
+    year: 2024
+    label: Authenticated Bootstrapping
+
+  - id: rfc9859
+    rfc: 9859
+    year: 2025
+    label: Generalized Notifications
+    rows:
+      - id: notify-endpoint
+        parent: endpoint published
+        child: send notifications
+      - id: notify-reports
+        parent: send report queries
+        child: include Report-Channel EDNS0 option
+
+  - id: rfc9975
+    rfc: 9975
+    year: 2026
+    label: CDS/CDNSKEY Consistency
+    rows:
+      - id: cds-cdnskey
+        parent: CDS vs. CDNSKEY
+        child: publish CDS & CDNSKEY
+      - id: cross-ns
+        label: cross-NS
+        implied:
+          child: covered by conventional DNS zone replication
+
+  - id: rfc10026
+    rfc: 10026
+    bcp: 246
+    year: 2026
+    label: Operational Recommendations
+    not_applicable:
+      child: parent-side recommendations only
+    rows:
+      - id: ttl-reduction
+        parent: TTL reduction
+        hint: value / duration
+      - id: registry-lock
+        parent: DS automation during registry lock
+      - id: registrar-notification
+        parent: registrar notification (EPP Change Poll)
+      - id: manual-interface
+        parent: registrant manual interface for provisioning fall-back
+
+operators:
+  # ---- parent side: registries -------------------------------------------
+  - id: cz
+    name: .cz/FRED
+    side: parent
+    cells:
+      launch: "2017"
+      rfc7344: {value: yes, note: daily}
+      rfc8078: yes
+      rfc9615: no
+      notify-endpoint: no
+      notify-reports: no
+      cds-cdnskey: {value: no, note: CDNSKEY only}
+      cross-ns: no
+      ttl-reduction: no
+      registry-lock: yes
+      registrar-notification: {value: yes, note: custom EPP extension}
+      manual-interface: no
+
+  - id: ch
+    name: .ch/.li
+    side: parent
+    cells:
+      launch: "2018"
+      rfc7344: {value: yes, note: daily}
+      rfc8078: yes
+      rfc9615: yes
+      notify-endpoint: yes
+      notify-reports:
+        value: yes
+        footnotes:
+          - limited to some error conditions
+      cds-cdnskey: {value: no, note: CDS only}
+      cross-ns: yes
+      ttl-reduction: {value: yes, note: 10 min/6 hrs}
+      registry-lock: yes
+      registrar-notification: {value: yes, note: "fallback = EPP `extValue`"}
+      manual-interface:
+        value: no
+        footnotes:
+          - not implemented due to scarcity of events
+          - DS information status available via a public web-based portal
+
+  - id: se
+    name: .se/.nu
+    side: parent
+    cells:
+      launch: "2020"
+      rfc7344: {value: yes, note: daily}
+      rfc8078: yes
+      rfc9615: no
+      notify-endpoint: {value: planned, note: "2027"}
+      notify-reports: {value: planned, note: "2027"}
+      cds-cdnskey: {value: no, note: CDS only}
+      cross-ns: yes
+      ttl-reduction: no
+      registry-lock: {value: no, note: under consideration}
+      registrar-notification: yes
+      manual-interface:
+        value: no
+        footnotes:
+          - >-
+            For domains with third-party nameservers, .se/.nu-registrars are
+            contractually obliged to provide an interface for DS management.
+
+  - id: uz
+    name: .uz
+    side: parent
+    cells:
+      launch: "2025"
+      rfc7344: {value: yes, note: hourly}
+      rfc8078: yes
+      rfc9615: no
+      notify-endpoint: no
+      notify-reports: no
+      cds-cdnskey: no
+      cross-ns: no
+      ttl-reduction: {value: no, note: TTL = 4 hrs}
+      registry-lock: yes
+      registrar-notification: no
+      manual-interface: no
+
+  - id: ad
+    name: .ad
+    side: parent
+    cells:
+      launch: "2026"
+      rfc7344: {value: yes, note: daily}
+      rfc8078: yes
+      rfc9615: yes
+      notify-endpoint: {value: planned, note: "2027"}
+      notify-reports: {value: planned, note: "2027"}
+      cds-cdnskey: yes
+      cross-ns: yes
+      ttl-reduction: {value: yes, note: 10 min/12 hrs}
+      registry-lock: yes
+      registrar-notification: yes
+      manual-interface: no
+
+  - id: swiss
+    name: .swiss
+    side: parent
+    cells:
+      launch: "(2027)"
+      rfc7344: {value: planned, note: daily}
+      rfc8078: planned
+      rfc9615: planned
+      notify-endpoint: planned
+      notify-reports: planned
+      cds-cdnskey: planned
+      cross-ns: planned
+      ttl-reduction: {value: planned, note: 10 min/12 hrs}
+      registry-lock: planned
+      registrar-notification: planned
+      manual-interface: planned-no
+
+  - id: tel
+    name: .tel
+    side: parent
+    cells:
+      launch: "(2027)"
+      rfc7344: {value: planned, note: daily}
+      rfc8078: planned
+      rfc9615: planned
+      notify-endpoint: planned
+      notify-reports: planned
+      cds-cdnskey: planned
+      cross-ns: planned
+      ttl-reduction: {value: planned, note: 10 min/12 hrs}
+      registry-lock: planned
+      registrar-notification: planned
+      manual-interface: planned-no
+
+  - id: ripe
+    name: RIPE NCC
+    detail: reverse DNS
+    side: parent
+    cells:
+      launch: "2021"
+      rfc7344: {value: yes, note: daily}
+      rfc8078: no
+      rfc9615:
+        value: no
+        footnotes:
+          - >-
+            According to RIPE NCC, as it is not very common to host reverse DNS
+            record at a third party or a CDN, people need to do the conscious
+            decision to set up DNSSEC on their reverse DNS server, and with
+            that, they can also create the proper DS records in the database.
+      notify-endpoint: no
+      notify-reports: no
+      cds-cdnskey: {value: no, note: CDS only}
+      cross-ns: no
+      ttl-reduction: no
+
+  # ---- child side: DNS operators -----------------------------------------
+  - id: cloudflare
+    name: Cloudflare
+    side: child
+    cells:
+      launch: "2018"
+      rfc7344: yes
+      rfc9615: yes
+      notify-endpoint: {value: planned, note: "2027"}
+      notify-reports: {value: planned, note: "2027"}
+      cds-cdnskey: yes
+
+  - id: desec
+    name: deSEC
+    side: child
+    cells:
+      launch: "2020"
+      rfc7344: yes
+      rfc9615: yes
+      notify-endpoint: {value: planned, note: "2027"}
+      notify-reports: {value: planned, note: "2027"}
+      cds-cdnskey: yes
+
+  - id: irondns
+    name: ironDNS
+    side: child
+    cells:
+      launch: "2026"
+      rfc7344: yes
+      rfc9615: no
+      notify-endpoint: {value: planned, note: "2027"}
+      notify-reports: {value: planned, note: "2027"}
+      cds-cdnskey: yes
