@@ -33,7 +33,7 @@ SITE_URL = "https://labs.desec.io/ds-automation/"
 REPO_URL = "https://github.com/desec-labs/ds-automation"
 CONTACT = "support@desec.io"
 
-# The getting-started guides: one page each, body in content/<slug>.html.
+# The getting-started guides: one page per audience, body in content/<slug>.html.
 GUIDES = [
     {
         "slug": "registries",
@@ -46,6 +46,18 @@ GUIDES = [
         "card_title": "What to know before reading RFC&nbsp;10026",
         "card_text": "A short primer: the building blocks, what the BCP recommends, and the choices to "
                      "think about beforehand.",
+    },
+    {
+        "slug": "dns-operators",
+        "pdf": "DS-Automation-Getting-Started-DNS-Operators.pdf",
+        "heading": "Getting Started for DNS Operators",
+        "lead": "What to publish so that parents keep your DS records current",
+        "description": "What a DNS operator needs to publish for DS automation: CDS and CDNSKEY records, "
+                       "bootstrapping records and notifications, and what parents do with them.",
+        "kind": "Guide for DNS operators",
+        "card_title": "What to publish so that parents keep your DS records current",
+        "card_text": "A short primer: the records to publish, how to tell the parent about changes, and "
+                     "what the parent does with them.",
     },
 ]
 PNG_NAME = "DS-Automation-Implementations.png"
@@ -545,7 +557,7 @@ def index_page(data):
     <nav class="jump" aria-label="On this page">
       <a href="#implementations">Implementations</a>
       <a href="#gtlds">Where gTLDs stand</a>
-      <a href="#guides">Getting started guide</a>
+      <a href="#guides">Getting started guides</a>
     </nav>
   </header>
 
@@ -612,7 +624,7 @@ def index_page(data):
   </main>"""
     return layout(
         title="DS Automation · deSEC Labs",
-        description="How registries and DNS operators have implemented DS automation, with a getting-started guide for registries.",
+        description="How registries and DNS operators have implemented DS automation, with getting-started guides for both.",
         canonical=SITE_URL,
         base="",
         body=body,

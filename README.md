@@ -1,8 +1,8 @@
 # DS Automation
 
 Source of <https://labs.desec.io/ds-automation/>: a table of DS automation
-implementations at registries and DNS operators, and a getting-started guide
-for registries.
+implementations at registries and DNS operators, and getting-started guides
+for both.
 
 ## Updating the table
 
@@ -14,11 +14,12 @@ Set `updated:` at the top of the file to the date of the change.
 
 ## Other content
 
-- `content/registries.html`: body of the guide. The PDF is printed from
-  the resulting page during the build.
+- `content/registries.html` and `content/dns-operators.html`: bodies of the
+  two getting-started guides. Their PDFs are printed from the resulting pages
+  during the build.
 - `content/gtld-status.html`: the dated note on gTLDs.
 
-Both carry an `updated:` date in their header comment.
+Each carries an `updated:` date in its header comment.
 
 The build also renders the table as PNG images. The page does not link them.
 

@@ -1,0 +1,223 @@
+<!--
+  Body of the getting-started guide for DNS operators. build.py wraps it in the
+  page layout; {{table}} is replaced with a link. Change the date when you edit
+  the guide.
+  updated: 2026-12-08
+-->
+<p class="audience">
+  This guide is written for DNS hosting providers. Nothing in it is specific to
+  providers, though: if you run your own signed zone, the same steps apply.
+  “You” means whoever operates the zone’s nameservers and holds its keys.
+</p>
+
+<h2>The core idea</h2>
+<p>
+  You hold the zone’s keys, so you know which DS records the parent should
+  have. You say so by publishing CDS and CDNSKEY records in the zone itself.
+  The parent (a registry or registrar) picks them up, checks them, and updates
+  the DS. Nobody copies key material into a web form. That step is where manual
+  DS handling usually breaks. The checking and the policy sit with the parent;
+  your part is to publish a few records and keep them correct.
+</p>
+
+<h2>What to implement</h2>
+<p>
+  The steps are in the order you would build them. Each one is useful without
+  the ones after it.
+</p>
+<ul>
+  <li>
+    <strong>Publish CDS and CDNSKEY (<a href="https://www.rfc-editor.org/rfc/rfc7344">RFC 7344</a>):</strong>
+    put them at the apex of every signed zone, describing the DS set you want
+    the parent to have. Most modern nameserver software can do this
+    automatically; see <a href="#software">below</a>.
+    <ul>
+      <li>
+        Publish both types, describing the same keys.
+        <a href="https://www.rfc-editor.org/rfc/rfc10026">RFC 10026</a>
+        requires both unless you know the parent’s preference. With both in
+        place, you never have to track which parent prefers which type, or
+        notice when one of them changes. A parent that finds a key in one set
+        but not in the other treats the zone as inconsistent and does nothing
+        (<a href="https://www.rfc-editor.org/rfc/rfc9975">RFC 9975</a>).
+      </li>
+      <li>
+        Keep them published, not only during rollovers. Removing them has no
+        benefit, and leaving them is simpler. As a side effect, the DS set you
+        want is always visible.
+      </li>
+    </ul>
+  </li>
+  <li>
+    <strong>Authenticated bootstrapping (<a href="https://www.rfc-editor.org/rfc/rfc9615">RFC 9615</a>):</strong>
+    this lets a parent enable DNSSEC for a zone that has no DS yet. For each of
+    the zone’s nameserver hostnames, publish a copy of the zone’s CDS and
+    CDNSKEY records at <code>_dsboot.&lt;zone&gt;._signal.&lt;ns-hostname&gt;</code>,
+    for example <code>_dsboot.example.co.uk._signal.ns1.example.net</code>.
+    <ul>
+      <li>
+        The copies must be identical to the records at the zone’s apex, and
+        must exist for every nameserver hostname outside the zone itself.
+      </li>
+      <li>
+        Each <code>_signal.&lt;ns-hostname&gt;</code> must be signed and have
+        an intact chain of trust. That is what authenticates the request. The
+        RFC recommends making each one a zone of its own.
+      </li>
+      <li>
+        Knot DNS and PowerDNS can synthesize these records from the zones they
+        serve. Both describe the setup in a blog article:
+        <a href="https://en.blog.nic.cz/2024/05/10/authenticated-dnssec-bootstrapping-in-knot-dns/">Knot DNS</a>,
+        <a href="https://blog.powerdns.com/2026/05/12/automatic-authenticated-dnssec-bootstrapping-in-powerdns-authoritative-server">PowerDNS</a>.
+      </li>
+    </ul>
+  </li>
+  <li>
+    <strong>Nudge the parent (<a href="https://www.rfc-editor.org/rfc/rfc9859">RFC 9859</a>):</strong>
+    a parent that accepts notifications publishes a DSYNC record. For the zone
+    <code>example.co.uk</code>, look it up at <code>example._dsync.co.uk</code>.
+    When you create or change the zone’s CDS or CDNSKEY records, and all your
+    nameservers serve the new version, send a NOTIFY(CDS) to the target and
+    port named there. The parent then doesn’t have to wait for its next scan.
+    <ul>
+      <li>
+        Optionally, add the Report-Channel option
+        (<a href="https://www.rfc-editor.org/rfc/rfc9567">RFC 9567</a>) to the
+        NOTIFY. Notifications work without it; it is there for your benefit. It
+        names a domain of yours, at or below one of the zone’s nameserver
+        hostnames, where the parent can report errors. You then learn that an
+        update was rejected, and why.
+      </li>
+    </ul>
+  </li>
+  <li>
+    <strong>Turning DNSSEC off (<a href="https://www.rfc-editor.org/rfc/rfc8078">RFC 8078</a>):</strong>
+    replace the zone’s CDS and CDNSKEY sets with exactly one record each,
+    <code>CDS 0 0 0 00</code> and <code>CDNSKEY 0 3 0 AA==</code>. Use these
+    exact forms; the original RFC shows a different one, which was corrected by
+    <a href="https://www.rfc-editor.org/errata/eid5049">erratum 5049</a>. Keep
+    the zone signed while this delete signal is published. Remove the
+    signatures only after the parent has removed the DS and the old DS record’s
+    TTL has expired.
+  </li>
+</ul>
+<p>
+  Whatever you publish, every nameserver has to give the same answer: parents
+  query all of a zone’s nameservers and act only if the CDS and CDNSKEY records
+  agree. With a single provider, zone replication takes care of this. When a
+  zone is served by more than one provider, as in multi-signer setups or while
+  it moves between providers, each of them has to publish the same records,
+  which needs coordination. If that is your situation, get in touch; we are
+  actively working on coordination solutions for this.
+</p>
+
+<h2>What parents will do with it</h2>
+<p>
+  RFC 10026 (BCP 246) tells parents how to run DS automation. For you, that
+  means:
+</p>
+<ul>
+  <li>
+    <strong>Checks before a change:</strong> the parent acts only on
+    consistent answers from all nameservers. It also checks that the new DS set
+    keeps validation working, and drops the update otherwise.
+  </li>
+  <li>
+    <strong>Timing:</strong> after a notification, the change is picked up
+    promptly. Without one, it waits for the parent’s next scan, which for most
+    parents in the {{table}} is daily.
+  </li>
+  <li>
+    <strong>Errors:</strong> they are reported to you first, through the report
+    channel if you offered one, and to the domain’s technical contact. The
+    registrant is involved only if the problem persists.
+  </li>
+  <li>
+    <strong>Locks:</strong> a registrar or registry update lock alone does not
+    stop automation, so rollovers also work for locked domains. A separate
+    registrar flag for controlling automation may be introduced
+    (<a href="https://datatracker.ietf.org/doc/draft-brown-epp-delegation-automation-extension/">Internet-Draft</a>).
+  </li>
+  <li>
+    <strong>Removal by hand:</strong> if the DS is removed through the
+    registrar instead of by your delete signal, automation stays suspended
+    until a DS is provisioned again.
+  </li>
+</ul>
+
+<h2>Decisions to think about</h2>
+<ul>
+  <li>
+    <strong>On by default or opt-in:</strong> whether every signed zone gets
+    these records automatically. RFC 9615 asks you to be transparent towards
+    the domain owner if you publish them without their involvement.
+  </li>
+  <li>
+    <strong>Digest type:</strong> SHA-256 (2) is the safe choice for CDS
+    records. SHA-1 (1) is deprecated.
+  </li>
+  <li>
+    <strong>Which parents to notify:</strong> look up the DSYNC record per
+    zone rather than keeping a list. The answers are cached like any other DNS
+    lookup, so this costs little. Where there is none, there is nothing to
+    send.
+  </li>
+  <li>
+    <strong>Monitoring:</strong> after a change, compare the parent’s DS set
+    with your CDS records, and raise an alert if it has not followed within the
+    parent’s scan interval.
+  </li>
+</ul>
+
+<h2>Common pitfalls</h2>
+<ul>
+  <li>
+    <strong>All nameserver hostnames inside the zone:</strong> authenticated
+    bootstrapping needs at least one outside.
+  </li>
+  <li>
+    <strong>Nameserver domain not securely delegated:</strong> the parent
+    cannot validate the bootstrapping records.
+  </li>
+  <li>
+    <strong>Records that disagree:</strong> across nameservers, or between CDS
+    and CDNSKEY. The parent does nothing.
+  </li>
+  <li>
+    <strong>Removing the old key too early:</strong> wait until the parent’s DS
+    has followed and the old DS has expired.
+  </li>
+  <li>
+    <strong>A delete signal left in place:</strong> the parent keeps DNSSEC off
+    for as long as it is published.
+  </li>
+</ul>
+
+<h2 id="software">Nameserver software</h2>
+<ul>
+  <li>
+    <strong>BIND 9:</strong> on by default with <code>dnssec-policy</code>; see
+    <a href="https://bind9.readthedocs.io/en/stable/reference.html#namedconf-statement-cdnskey"><code>cdnskey</code></a>
+    and
+    <a href="https://bind9.readthedocs.io/en/stable/reference.html#namedconf-statement-cds-digest-types"><code>cds-digest-types</code></a>.
+  </li>
+  <li>
+    <strong>Knot DNS:</strong> the policy options
+    <a href="https://www.knot-dns.cz/docs/latest/html/reference.html#cds-cdnskey-publish"><code>cds-cdnskey-publish</code></a>
+    (<code>always</code> keeps the records in place, <code>delete-dnssec</code>
+    publishes the delete signal) and
+    <a href="https://www.knot-dns.cz/docs/latest/html/reference.html#cds-digest-type"><code>cds-digest-type</code></a>.
+    Bootstrapping:
+    <a href="https://www.knot-dns.cz/docs/latest/html/modules.html#mod-authsignal"><code>mod-authsignal</code></a>.
+  </li>
+  <li>
+    <strong>PowerDNS:</strong> per zone with
+    <a href="https://doc.powerdns.com/authoritative/dnssec/operational.html#automatic"><code>pdnsutil zone set-publish-cds</code> and <code>set-publish-cdnskey</code></a>,
+    or for all zones with
+    <a href="https://doc.powerdns.com/authoritative/settings.html#setting-default-publish-cds"><code>default-publish-cds</code></a>
+    and
+    <a href="https://doc.powerdns.com/authoritative/settings.html#setting-default-publish-cdnskey"><code>default-publish-cdnskey</code></a>.
+    Bootstrapping: a
+    <a href="https://doc.powerdns.com/authoritative/dnssec/operational.html#authenticated-bootstrapping-rfc-9615">signaling zone</a>.
+  </li>
+</ul>
