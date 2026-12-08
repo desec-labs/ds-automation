@@ -365,6 +365,68 @@ p { margin: 0 0 1rem; }
   color: inherit;
   text-decoration: none;
 }
+.guide-card.featured { grid-column: 1 / -1; }
+.card-art { display: none; }
+@media (min-width: 52rem) {
+  .guide-card.featured { position: relative; overflow: hidden; padding-right: 15.5rem; }
+  .card-art {
+    display: block;
+    position: absolute;
+    top: 1.5rem;
+    right: 2.75rem;
+    width: 10.5rem;
+    transform: rotate(3deg);
+    transform-origin: 50% 0;
+    filter: drop-shadow(0 6px 14px rgb(22 24 29 / 0.12));
+    transition: transform 0.2s ease;
+  }
+  .guide-card.featured:hover .card-art { transform: rotate(3deg) translateY(-0.3rem); }
+}
+@media (prefers-reduced-motion: reduce) { .card-art { transition: none; } }
+.art-sheet { fill: var(--bg); stroke: var(--border); }
+.art-ink { fill: var(--fg); opacity: 0.8; }
+.art-line { fill: var(--dot); opacity: 0.7; }
+.art-rule { fill: var(--border); }
+.art-card { fill: var(--surface); stroke: var(--border); stroke-width: 0.6; }
+.art-amber { fill: var(--amber); }
+.art-callout { fill: color-mix(in srgb, var(--amber) 40%, var(--surface)); }
+.art-parent { fill: var(--parent-3); stroke: var(--parent-1); }
+.art-child { fill: var(--child-3); stroke: var(--child-1); }
+
+/* Briefing for decision makers */
+
+.objections { list-style: none; display: grid; gap: 0.6rem; }
+.prose ul.objections { padding-left: 0; }
+.prose .objections li {
+  margin: 0;
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--amber);
+  border-radius: 0 8px 8px 0;
+  background: var(--surface);
+}
+.pull { max-width: 46rem; margin: 1.2rem 0 0; padding: 0.1rem 0 0.1rem 1rem; border-left: 3px solid var(--amber); }
+.pull p { margin: 0; font-size: 1.12rem; font-weight: 600; line-height: 1.4; }
+.pull cite { display: block; margin-top: 0.25rem; font-style: normal; font-size: 0.88rem; color: var(--muted); }
+.callout {
+  max-width: 46rem;
+  margin-top: 2.25rem;
+  padding: 1rem 1.2rem;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--amber) 16%, var(--surface));
+}
+.prose p.tight { margin-bottom: 0.45rem; }
+.guide .callout h2 { margin-top: 0; }
+.callout p { margin-bottom: 0; }
+.asks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1rem; max-width: 46rem; }
+.ask { padding: 0.9rem 1.1rem; border-radius: 10px; border: 1px solid; }
+.ask-parent { background: var(--parent-3); border-color: var(--parent-1); }
+.ask-child { background: var(--child-3); border-color: var(--child-1); }
+.ask h3 { margin: 0 0 0.3rem; font-size: 1rem; }
+.ask p { margin: 0; }
+.ask a { font-weight: 550; white-space: nowrap; }
+.objections li, .callout, .ask { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.sources { margin-top: 1.6rem; font-size: 0.88rem; color: var(--muted); }
 .guide-card:hover, .guide-card:focus-visible { border-color: var(--amber); }
 .guide-card:focus-visible { border-radius: 14px; }
 .kind {
@@ -468,6 +530,21 @@ footer p:first-of-type { display: block; }
   .prose li { margin-bottom: 0.25rem; break-inside: avoid; }
   .prose li > ul { margin-top: 0.25rem; }
   .audience { border: none; padding: 0; font-style: italic; }
+  .objections { gap: 0.22rem; }
+  .prose .objections li { margin: 0; padding: 0.3rem 0.6rem; background: #faf8f2; border-radius: 0 5px 5px 0; }
+  .prose p.tight { margin-bottom: 0.25rem; }
+  .pull, .callout, .asks { max-width: none; }
+  .pull { margin-top: 0.5rem; }
+  .pull p { font-size: 10.5pt; }
+  .pull p { display: inline; }
+  .pull cite { display: inline; margin: 0 0 0 0.5rem; font-size: 8.5pt; white-space: nowrap; }
+  .callout { margin-top: 0.7rem; padding: 0.45rem 0.75rem; border-radius: 6px; background: #fff3cf; }
+  .guide-decision-makers h2 { margin-top: 0.7rem; }
+  .guide-decision-makers .sources { margin-top: 0.5rem; }
+  .asks { grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+  .ask { padding: 0.45rem 0.7rem; border-radius: 6px; }
+  .ask h3 { font-size: 10.5pt; }
+  .sources { margin-top: 0.8rem; font-size: 8.5pt; }
   .guide ~ footer { display: none; }
   /* Repeats on every page, in the bottom margin next to the page number. */
   .guide { padding-bottom: 9mm; -webkit-box-decoration-break: clone; box-decoration-break: clone; }

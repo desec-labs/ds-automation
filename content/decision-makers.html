@@ -1,0 +1,104 @@
+<!--
+  Body of the briefing for decision makers. build.py wraps it in the page
+  layout; {{table}} is replaced with a link. Change the date when you edit it.
+  updated: 2026-12-08
+-->
+<p>
+  DNSSEC lets anyone verify that the DNS answers for a domain are authentic.
+  Many reservations about it date from its early years. Since then, the
+  software has matured and the manual step has been automated.
+</p>
+
+<h2>Four common objections</h2>
+<ul class="objections">
+  <li>
+    <strong>“It causes outages.”</strong>
+    A <a href="https://www.verisign.com/assets/PLNOG2026_Kristoff.pdf">study of 2010–2025</a> found an availability of over 99.99% in 15 of 16
+    years, and a sharp decline of incidents over the last five. Early adopters
+    did suffer painful outages; today a disruptive event is the exception. .com
+    and .net are signed and have over 29 years of uninterrupted uptime.
+  </li>
+  <li>
+    <strong>“It is expensive.”</strong>
+    For well-run mid-size to large operations, signing and validation do “not
+    fundamentally change the financial equation”. Nameserver software supports
+    it by default; Cloudflare, Squarespace, one.com and deSEC run it
+    automated. Know-how can be costly; outsourcing is an option.
+  </li>
+  <li>
+    <strong>“Nobody uses it.”</strong>
+    All gTLDs and a growing number of ccTLDs sign their zones, and so do about
+    19% of the 1,000 most popular domains
+    (<a href="https://ithi.research.icann.org/graph-m11.html">ICANN ITHI</a>,
+    December 2026). Overall, over 30 million domains have DNSSEC enabled
+    (<a href="https://stats.dnssec-tools.org/">DNSSEC-Tools</a>). Validation
+    deployment exceeds 80% in countries like
+    Germany, Thailand and Pakistan, and 90% in New Zealand and Saudi Arabia
+    (<a href="https://stats.labs.apnic.net/dnssec">APNIC Labs</a>).
+  </li>
+  <li>
+    <strong>“TLS already protects us.”</strong>
+    Not for email. On the web, “https://” demands encryption; a mail address
+    has nothing like it, so without a DNSSEC-based signal a domain cannot
+    require encrypted delivery. That signal, DANE, secures about 4.6 million email
+    domains and is used by Microsoft. Certificates rely on the DNS too,
+    and certificate authorities must now validate DNSSEC where a domain is
+    signed. The 2018 MyEtherWallet hijack ($160,000 stolen in two hours) is an
+    attack DNSSEC would have prevented.
+  </li>
+</ul>
+
+<h2>What automation changes</h2>
+<p class="tight">
+  DNSSEC needs one record at the registry, the DS record. Traditionally the
+  domain owner copies it by hand from the DNS provider to the registrar, again
+  at every key change, which causes mistakes and support cases.
+</p>
+<p>
+  With DS automation
+  (<a href="https://www.rfc-editor.org/rfc/rfc10026">RFC 10026</a>, BCP 246),
+  the registry picks it up from the DNS provider and checks it first.
+  Registries such as .ch, .cz, .li and .se run it today (see the {{table}}),
+  and DNS hosting providers with full automation report few support tickets and
+  high customer satisfaction.
+</p>
+<blockquote class="pull">
+  <p>“DS automation is routinely used in .cz and… nothing happens. It just works.”</p>
+  <cite>Ondřej Filip, CZ.NIC</cite>
+</blockquote>
+
+<div class="callout">
+  <h2>Why now</h2>
+  <p>
+    Once a signing algorithm is no longer considered secure, every domain using
+    it needs a new DS record. Manual updates, one domain at a time, do not
+    scale to that; with DS automation, the DNS provider does it for all its
+    zones at once. The coming post-quantum transition will be such a change.
+  </p>
+</div>
+
+<h2>What to do next</h2>
+<div class="asks">
+  <div class="ask ask-parent">
+    <h3>If you run a registry</h3>
+    <p>
+      Accept DS records automatically, following RFC 10026.
+      <a href="../registries/">Guide for registries&nbsp;<span aria-hidden="true">→</span></a>
+    </p>
+  </div>
+  <div class="ask ask-child">
+    <h3>If you host DNS</h3>
+    <p>
+      Sign your customers’ zones and publish the DS records you want.
+      <a href="../dns-operators/">Guide for DNS operators&nbsp;<span aria-hidden="true">→</span></a>
+    </p>
+  </div>
+</div>
+
+<p class="sources">
+  Sources: the CircleID articles
+  <a href="https://circleid.com/posts/common-beliefs-about-dnssec-put-to-the-test-an-invitation-to-fact-check-your-assumptions">Common Beliefs About DNSSEC Put to the Test</a>
+  (endorsed by over 60 people across the Internet industry) and
+  <a href="https://circleid.com/posts/the-excruciating-slow-rise-of-dnssec">The Excruciating Slow Rise of DNSSEC</a>,
+  unless noted otherwise.
+</p>

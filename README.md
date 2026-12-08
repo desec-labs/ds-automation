@@ -14,9 +14,12 @@ Set `updated:` at the top of the file to the date of the change.
 
 ## Other content
 
+- `content/decision-makers.html`: body of the one-page briefing for decision
+  makers.
 - `content/registries.html` and `content/dns-operators.html`: bodies of the
-  two getting-started guides. Their PDFs are printed from the resulting pages
-  during the build.
+  two getting-started guides.
+
+  The PDFs are printed from the resulting pages during the build.
 - `content/gtld-status.html`: the dated note on gTLDs.
 
 Each carries an `updated:` date in its header comment.

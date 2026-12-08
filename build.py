@@ -33,12 +33,29 @@ SITE_URL = "https://labs.desec.io/ds-automation/"
 REPO_URL = "https://github.com/desec-labs/ds-automation"
 CONTACT = "support@desec.io"
 
-# The getting-started guides: one page per audience, body in content/<slug>.html.
+# The briefing and the getting-started guides: one page per audience, body in
+# content/<slug>.html.
 GUIDES = [
+    {
+        "slug": "decision-makers",
+        "pdf": "DNSSEC-and-DS-Automation-Briefing.pdf",
+        "title": "DNSSEC and DS Automation for Decision Makers",
+        "noun": "briefing",
+        "lead": "What has changed, and what registries and DNS hosting providers can do",
+        "description": "A one-page briefing for decision makers at registries and DNS hosting providers: common "
+                       "objections to DNSSEC against today's evidence, and what DS automation changes.",
+        "kind": "Briefing for decision makers",
+        "card_title": "What has changed about DNSSEC, on one page",
+        "card_text": "The common objections against today’s evidence, what DS automation changes, why algorithm "
+                     "changes make it necessary, and what registries and DNS hosting providers can do.",
+        "featured": True,
+        "date_in_footer": True,  # the PDF has to fit one page
+    },
     {
         "slug": "registries",
         "pdf": "DS-Automation-Getting-Started-Registries.pdf",
-        "heading": "Getting Started for Registries",
+        "title": "DS Automation: Getting Started for Registries",
+        "noun": "guide",
         "lead": "What to know before reading RFC&nbsp;10026 (BCP&nbsp;246)",
         "description": "What a registry should know before reading RFC 10026 (BCP 246): the building blocks, "
                        "what the BCP requires, and the choices to make beforehand.",
@@ -50,7 +67,8 @@ GUIDES = [
     {
         "slug": "dns-operators",
         "pdf": "DS-Automation-Getting-Started-DNS-Operators.pdf",
-        "heading": "Getting Started for DNS Operators",
+        "title": "DS Automation: Getting Started for DNS Operators",
+        "noun": "guide",
         "lead": "What to publish so that parents keep your DS records current",
         "description": "What a DNS operator needs to publish for DS automation: CDS and CDNSKEY records, "
                        "bootstrapping records and notifications, and what parents do with them.",
@@ -556,15 +574,15 @@ def index_page(data):
     </p>
     <p class="lead">
       This matters most when the signing algorithm has to change. Once an algorithm is no
-      longer considered secure, every domain using it needs a new DS record. By hand, that
-      takes each domain owner acting through their registrar; with DS automation, the DNS
+      longer considered secure, every domain using it needs a new DS record. Manual
+      updates, one domain at a time, do not scale to that; with DS automation, the DNS
       operator can do it for all its zones at once. The coming transition to post-quantum
       algorithms will be such a change.
     </p>
     <nav class="jump" aria-label="On this page">
       <a href="#implementations">Implementations</a>
       <a href="#gtlds">Where gTLDs stand</a>
-      <a href="#guides">Getting started guides</a>
+      <a href="#guides">Briefing and guides</a>
     </nav>
   </header>
 
@@ -638,14 +656,51 @@ def index_page(data):
     )
 
 
+# Drawn for the briefing's card on the start page: the briefing as a small sheet.
+BRIEFING_ART = '''<svg class="card-art" viewBox="0 0 180 250" aria-hidden="true" focusable="false">
+  <rect class="art-sheet" x="1" y="1" width="178" height="248" rx="6"/>
+  <rect class="art-ink" x="16" y="17" width="112" height="9" rx="2"/>
+  <rect class="art-line" x="16" y="32" width="84" height="4" rx="2"/>
+  <rect class="art-rule" x="16" y="44" width="148" height="1"/>
+  <rect class="art-ink" x="16" y="54" width="54" height="5" rx="2"/>
+  <rect class="art-card" x="16" y="65" width="148" height="22" rx="2"/>
+  <rect class="art-amber" x="16" y="65" width="3" height="22"/>
+  <rect class="art-ink" x="25" y="70" width="30" height="4" rx="2"/>
+  <rect class="art-line" x="59" y="70" width="97" height="4" rx="2"/>
+  <rect class="art-line" x="25" y="78" width="118" height="4" rx="2"/>
+  <rect class="art-card" x="16" y="92" width="148" height="22" rx="2"/>
+  <rect class="art-amber" x="16" y="92" width="3" height="22"/>
+  <rect class="art-ink" x="25" y="97" width="26" height="4" rx="2"/>
+  <rect class="art-line" x="55" y="97" width="101" height="4" rx="2"/>
+  <rect class="art-line" x="25" y="105" width="104" height="4" rx="2"/>
+  <rect class="art-card" x="16" y="119" width="148" height="22" rx="2"/>
+  <rect class="art-amber" x="16" y="119" width="3" height="22"/>
+  <rect class="art-ink" x="25" y="124" width="28" height="4" rx="2"/>
+  <rect class="art-line" x="57" y="124" width="99" height="4" rx="2"/>
+  <rect class="art-line" x="25" y="132" width="126" height="4" rx="2"/>
+  <rect class="art-card" x="16" y="146" width="148" height="22" rx="2"/>
+  <rect class="art-amber" x="16" y="146" width="3" height="22"/>
+  <rect class="art-ink" x="25" y="151" width="36" height="4" rx="2"/>
+  <rect class="art-line" x="65" y="151" width="91" height="4" rx="2"/>
+  <rect class="art-line" x="25" y="159" width="112" height="4" rx="2"/>
+  <rect class="art-ink" x="16" y="177" width="62" height="5" rx="2"/>
+  <rect class="art-line" x="16" y="188" width="148" height="4" rx="2"/>
+  <rect class="art-line" x="16" y="196" width="104" height="4" rx="2"/>
+  <rect class="art-callout" x="16" y="207" width="148" height="18" rx="3"/>
+  <rect class="art-parent" x="16.5" y="231.5" width="70" height="12" rx="3"/>
+  <rect class="art-child" x="93.5" y="231.5" width="70" height="12" rx="3"/>
+</svg>'''
+
+
 def guide_cards():
     """Links to the guides, for the start page."""
     cards = "\n".join(
-        f'''        <a class="guide-card" href="{g["slug"]}/">
+        f'''        <a class="guide-card{" featured" if g.get("featured") else ""}" href="{g["slug"]}/">
           <span class="kind">{g["kind"]}</span>
           <span class="guide-title">{g["card_title"]}</span>
           <span class="guide-text">{g["card_text"]}</span>
-          <span class="guide-more">Read the guide <span aria-hidden="true">→</span></span>
+          <span class="guide-more">Read the {g["noun"]} <span aria-hidden="true">→</span></span>
+          {BRIEFING_ART if g.get("featured") else ""}
         </a>'''
         for g in GUIDES
     )
@@ -665,22 +720,27 @@ def guide_page(guide, with_pdf):
         sep = " · " if meta else ""
         meta += f'<span class="no-print">{sep}<a href="{guide["pdf"]}">Download as PDF</a></span>'
     url = f'{SITE_URL}{guide["slug"]}/'
+    in_footer = bool(guide.get("date_in_footer") and updated)
+    if in_footer:
+        footer = f'Updated {long_date(updated)} · <a href="{url}">{url}</a>'
+    else:
+        footer = f'This {guide["noun"]} lives at <a href="{url}">{url}</a>'
     body = f"""  <header class="wrap hero">
     <a class="back" href="../"><span aria-hidden="true">←</span> DS Automation</a>
-    <h1>DS Automation: {guide["heading"]}</h1>
+    <h1>{guide["title"]}</h1>
     <p class="lead">{guide["lead"]}</p>
-    <p class="meta">{meta}</p>
+    <p class="meta{" no-print" if in_footer else ""}">{meta}</p>
   </header>
 
-  <main class="wrap prose guide">
+  <main class="wrap prose guide guide-{guide["slug"]}">
 {content}
   </main>
 
   <p class="print-footer">
-    © {date.today().year} deSEC e.V. · This guide lives at <a href="{url}">{url}</a>
+    © {date.today().year} deSEC e.V. · {footer}
   </p>"""
     return layout(
-        title=f'DS Automation: {guide["heading"]} · deSEC Labs',
+        title=f'{guide["title"]} · deSEC Labs',
         description=guide["description"],
         canonical=url,
         base="../",
