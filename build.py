@@ -554,6 +554,13 @@ def index_page(data):
       DNS operator publishes in the child zone, so enabling DNSSEC, rolling keys and changing
       operators need no manual steps. {rfc_link(10026)} (BCP&nbsp;246) describes how to operate it.
     </p>
+    <p class="lead">
+      This matters most when the signing algorithm has to change. Once an algorithm is no
+      longer considered secure, every domain using it needs a new DS record. By hand, that
+      takes each domain owner acting through their registrar; with DS automation, the DNS
+      operator can do it for all its zones at once. The coming transition to post-quantum
+      algorithms will be such a change.
+    </p>
     <nav class="jump" aria-label="On this page">
       <a href="#implementations">Implementations</a>
       <a href="#gtlds">Where gTLDs stand</a>

@@ -166,6 +166,7 @@ h1 {
   color: var(--muted);
   text-wrap: pretty;
 }
+.lead + .lead { margin-top: 0.9rem; }
 .meta { margin: 0.75rem 0 0; font-size: 0.9rem; color: var(--muted); }
 
 .jump { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.5rem; }
