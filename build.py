@@ -688,6 +688,12 @@ def guide_page(guide, with_pdf):
     )
 
 
+def pdf_source(page_html):
+    """The page as printed to PDF. A relative link would end up in the PDF as a
+    file: path on the build machine, so links into the site are made absolute."""
+    return re.sub(r'(<a\b[^>]*?\bhref=")\.\./', lambda m: m.group(1) + SITE_URL, page_html)
+
+
 def print_pdf(browser, page, target, no_sandbox):
     cmd = [browser, "--headless=new", "--disable-gpu", "--no-pdf-header-footer"]
     if no_sandbox:
@@ -742,9 +748,13 @@ def main():
     for guide in GUIDES:
         page = SITE / guide["slug"] / "index.html"
         page.parent.mkdir()
-        page.write_text(guide_page(guide, with_pdf=bool(args.pdf_browser)), encoding="utf-8")
+        page_html = guide_page(guide, with_pdf=bool(args.pdf_browser))
+        page.write_text(page_html, encoding="utf-8")
         if args.pdf_browser:
-            print_pdf(args.pdf_browser, page, page.parent / guide["pdf"], args.pdf_no_sandbox)
+            source = page.parent / "print.html"
+            source.write_text(pdf_source(page_html), encoding="utf-8")
+            print_pdf(args.pdf_browser, source, page.parent / guide["pdf"], args.pdf_no_sandbox)
+            source.unlink()
     if args.pdf_browser:
         shot = SITE / "table-image.html"
         for name, table_only in ((PNG_NAME, False), (PNG_TABLE_ONLY_NAME, True)):
