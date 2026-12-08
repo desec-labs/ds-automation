@@ -655,8 +655,11 @@ def guide_page(guide, with_pdf):
 
   <main class="wrap prose guide">
 {content}
-    <p class="print-only source">This guide lives at {url}</p>
-  </main>"""
+  </main>
+
+  <p class="print-footer">
+    © {date.today().year} deSEC e.V. · This guide lives at <a href="{url}">{url}</a>
+  </p>"""
     return layout(
         title=f'DS Automation: {guide["heading"]} · deSEC Labs',
         description=guide["description"],

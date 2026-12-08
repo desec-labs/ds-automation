@@ -85,7 +85,7 @@ code { font-family: var(--mono); font-size: 0.9em; }
   white-space: nowrap;
 }
 
-.print-only, .print-inline { display: none; }
+.print-only, .print-inline, .print-footer { display: none; }
 
 .wrap, .breakout {
   width: 100%;
@@ -431,12 +431,19 @@ footer p:first-of-type { display: block; }
 .shot-source { margin: 0.8rem 0 0; font-size: 0.82rem; color: var(--muted); text-align: right; }
 
 /* Print: used for the PDF version of the guide. */
-@page { size: A4; margin: 16mm 19mm; }
+@page {
+  size: A4;
+  margin: 16mm 19mm 12mm;
+  @bottom-right {
+    content: "Page " counter(page) " of " counter(pages);
+    font: 8.5pt "Noto Sans", sans-serif; color: #555; vertical-align: top; margin-top: -4.4mm;
+  }
+}
 @media print {
   :root {
     color-scheme: light;
     --bg: #fff; --surface: #fff; --panel: #f3f1ea; --fg: #111; --muted: #555;
-    --border: #ddd; --link: #111; --amber-ink: #8a6200; --yes: #2e7d32; --no: #a03a32;
+    --border: #ddd; --link: #0b6aa8; --amber-ink: #8a6200; --yes: #2e7d32; --no: #a03a32;
     --parent-1: #cde4c6; --parent-2: #e0eeda; --parent-3: #f1f8ee;
     --child-1: #c9dcf1; --child-2: #dce9f6; --child-3: #eff5fb;
     --na: #efeeeb; --rule: rgb(22 24 29 / 0.09);
@@ -459,9 +466,14 @@ footer p:first-of-type { display: block; }
   .prose ul { margin-bottom: 0.6rem; }
   .prose li { margin-bottom: 0.25rem; break-inside: avoid; }
   .prose li > ul { margin-top: 0.25rem; }
-  a { text-decoration: none; }
   .audience { border: none; padding: 0; font-style: italic; }
-  .source { margin-top: 1rem; font-size: 8.5pt; color: var(--muted); }
+  .guide ~ footer { display: none; }
+  /* Repeats on every page, in the bottom margin next to the page number. */
+  .guide { padding-bottom: 9mm; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .print-footer {
+    display: block; position: fixed; bottom: 0; left: 0; margin: 0;
+    font-size: 8.5pt; line-height: normal; color: #555;
+  }
   footer { margin-top: 0.6rem; padding-block: 0.4rem 0; font-size: 8.5pt; }
   .scroll { overflow: visible; box-shadow: none; }
 }
