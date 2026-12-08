@@ -3,8 +3,8 @@
 
 Reads data/implementations.yaml and the HTML fragments in content/, and writes
   site/index.html                        implementations table and overview
-  site/getting-started/index.html        the getting-started guide
-  site/getting-started/<PDF_NAME>        the guide as PDF (with --pdf-browser)
+  site/<guide>/index.html                the getting-started guides (see GUIDES)
+  site/<guide>/<pdf>                     each guide as PDF (with --pdf-browser)
   site/<PNG_NAME>                        the table as an image (with --pdf-browser)
   site/<PNG_TABLE_ONLY_NAME>             the same without title, notes and source;
                                          published but not linked from the page
@@ -32,7 +32,22 @@ LABS_URL = "https://labs.desec.io/"
 SITE_URL = "https://labs.desec.io/ds-automation/"
 REPO_URL = "https://github.com/desec-labs/ds-automation"
 CONTACT = "support@desec.io"
-PDF_NAME = "DS-Automation-Getting-Started.pdf"
+
+# The getting-started guides: one page each, body in content/<slug>.html.
+GUIDES = [
+    {
+        "slug": "registries",
+        "pdf": "DS-Automation-Getting-Started-Registries.pdf",
+        "heading": "Getting Started for Registries",
+        "lead": "What to know before reading RFC&nbsp;10026 (BCP&nbsp;246)",
+        "description": "What a registry should know before reading RFC 10026 (BCP 246): the building blocks, "
+                       "what the BCP requires, and the choices to make beforehand.",
+        "kind": "Guide for registries",
+        "card_title": "What to know before reading RFC&nbsp;10026",
+        "card_text": "A short primer: the building blocks, what the BCP recommends, and the choices to "
+                     "think about beforehand.",
+    },
+]
 PNG_NAME = "DS-Automation-Implementations.png"
 PNG_TABLE_ONLY_NAME = "DS-Automation-Implementations-Table-Only.png"
 
@@ -530,7 +545,7 @@ def index_page(data):
     <nav class="jump" aria-label="On this page">
       <a href="#implementations">Implementations</a>
       <a href="#gtlds">Where gTLDs stand</a>
-      <a class="out" href="getting-started/">Getting started guide</a>
+      <a href="#guides">Getting started guide</a>
     </nav>
   </header>
 
@@ -565,15 +580,7 @@ def index_page(data):
     </section>
 
     <section class="wrap">
-      <a class="guide-card" href="getting-started/">
-        <span class="kind">Guide for registries</span>
-        <span class="guide-title">Getting started: what to know before reading RFC&nbsp;10026</span>
-        <span class="guide-text">
-          A short primer: the building blocks, what the BCP recommends, and the choices
-          to think about beforehand.
-        </span>
-        <span class="guide-more">Read the guide <span aria-hidden="true">→</span></span>
-      </a>
+      {guide_cards()}
     </section>
 
     <section id="gtlds" class="wrap prose">
@@ -612,8 +619,24 @@ def index_page(data):
     )
 
 
-def guide_page(with_pdf):
-    content, updated = fragment("getting-started.html")
+def guide_cards():
+    """Links to the guides, for the start page."""
+    cards = "\n".join(
+        f'''        <a class="guide-card" href="{g["slug"]}/">
+          <span class="kind">{g["kind"]}</span>
+          <span class="guide-title">{g["card_title"]}</span>
+          <span class="guide-text">{g["card_text"]}</span>
+          <span class="guide-more">Read the guide <span aria-hidden="true">→</span></span>
+        </a>'''
+        for g in GUIDES
+    )
+    return f'''<div class="guide-cards" id="guides">
+{cards}
+      </div>'''
+
+
+def guide_page(guide, with_pdf):
+    content, updated = fragment(guide["slug"] + ".html")
     content = content.replace(
         "{{contact}}",
         f'<a href="mailto:{CONTACT}">get in touch</a><span class="print-inline"> ({CONTACT})</span>',
@@ -621,22 +644,23 @@ def guide_page(with_pdf):
     meta = f"Last updated on {long_date(updated)}" if updated else ""
     if with_pdf:
         sep = " · " if meta else ""
-        meta += f'<span class="no-print">{sep}<a href="{PDF_NAME}">Download as PDF</a></span>'
+        meta += f'<span class="no-print">{sep}<a href="{guide["pdf"]}">Download as PDF</a></span>'
+    url = f'{SITE_URL}{guide["slug"]}/'
     body = f"""  <header class="wrap hero">
     <a class="back" href="../"><span aria-hidden="true">←</span> DS Automation</a>
-    <h1>DS Automation: Getting Started</h1>
-    <p class="lead">What to know before reading RFC&nbsp;10026 (BCP&nbsp;246)</p>
+    <h1>DS Automation: {guide["heading"]}</h1>
+    <p class="lead">{guide["lead"]}</p>
     <p class="meta">{meta}</p>
   </header>
 
   <main class="wrap prose guide">
 {content}
-    <p class="print-only source">This guide lives at {SITE_URL}getting-started/</p>
+    <p class="print-only source">This guide lives at {url}</p>
   </main>"""
     return layout(
-        title="DS Automation: Getting Started · deSEC Labs",
-        description="What a registry should know before reading RFC 10026 (BCP 246): the building blocks, what the BCP decides, and the choices to make beforehand.",
-        canonical=SITE_URL + "getting-started/",
+        title=f'DS Automation: {guide["heading"]} · deSEC Labs',
+        description=guide["description"],
+        canonical=url,
         base="../",
         body=body,
     )
@@ -690,14 +714,16 @@ def main():
         shutil.rmtree(SITE)
     shutil.copytree(ROOT / "static", SITE)
     (SITE / ".nojekyll").touch()
-    (SITE / "getting-started").mkdir()
 
     (SITE / "index.html").write_text(index_page(data), encoding="utf-8")
     (SITE / "implementations.json").write_text(export_json(data) + "\n", encoding="utf-8")
-    guide = SITE / "getting-started" / "index.html"
-    guide.write_text(guide_page(with_pdf=bool(args.pdf_browser)), encoding="utf-8")
+    for guide in GUIDES:
+        page = SITE / guide["slug"] / "index.html"
+        page.parent.mkdir()
+        page.write_text(guide_page(guide, with_pdf=bool(args.pdf_browser)), encoding="utf-8")
+        if args.pdf_browser:
+            print_pdf(args.pdf_browser, page, page.parent / guide["pdf"], args.pdf_no_sandbox)
     if args.pdf_browser:
-        print_pdf(args.pdf_browser, guide, SITE / "getting-started" / PDF_NAME, args.pdf_no_sandbox)
         shot = SITE / "table-image.html"
         for name, table_only in ((PNG_NAME, False), (PNG_TABLE_ONLY_NAME, True)):
             shot.write_text(image_page(data, table_only), encoding="utf-8")

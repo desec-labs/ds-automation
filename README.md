@@ -14,7 +14,7 @@ Set `updated:` at the top of the file to the date of the change.
 
 ## Other content
 
-- `content/getting-started.html`: body of the guide. The PDF is printed from
+- `content/registries.html`: body of the guide. The PDF is printed from
   the resulting page during the build.
 - `content/gtld-status.html`: the dated note on gTLDs.
 

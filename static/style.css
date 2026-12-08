@@ -345,10 +345,17 @@ p { margin: 0 0 1rem; }
 
 /* Link to the guide */
 
+.guide-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 1.5rem;
+  margin-top: 2.5rem;
+  scroll-margin-top: 1.5rem;
+}
 .guide-card {
   display: grid;
+  align-content: start;
   gap: 0.35rem;
-  margin-top: 2.5rem;
   padding: 1.5rem 1.75rem;
   border: 1px solid var(--border);
   border-radius: 14px;
