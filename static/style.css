@@ -414,7 +414,7 @@ footer p:first-of-type { display: block; }
 }
 
 /* Print: used for the PDF version of the guide. */
-@page { margin: 16mm 19mm; }
+@page { size: A4; margin: 16mm 19mm; }
 @media print {
   :root {
     color-scheme: light;
