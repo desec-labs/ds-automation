@@ -20,11 +20,13 @@ Set `updated:` at the top of the file to the date of the change.
 
 Both carry an `updated:` date in their header comment.
 
+The build also renders the table as PNG images. The page does not link them.
+
 ## Building
 
 ```sh
 pip install -r requirements.txt
-python build.py --pdf-browser chromium   # or google-chrome; omit to skip the PDF
+python build.py --pdf-browser chromium   # or google-chrome; omit to skip the PDF and PNG
 python -m http.server -d site
 ```
 

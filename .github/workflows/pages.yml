@@ -29,8 +29,13 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
+      - name: Install fonts
+        # The PDF and the table image are set in Noto Sans, which the runner lacks.
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-core
+
       - name: Build site
-        # Chrome is preinstalled on the runner; it prints the guide to PDF.
+        # Chrome is preinstalled on the runner; it prints the guide to PDF and
+        # renders the table as PNG.
         run: python build.py --pdf-browser google-chrome --pdf-no-sandbox
 
       - uses: actions/upload-pages-artifact@v3

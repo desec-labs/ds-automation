@@ -413,6 +413,16 @@ footer p:first-of-type { display: block; }
   html { scroll-behavior: auto; }
 }
 
+/* The table as an image: build.py renders this page and takes a screenshot.
+   Fixed width and typeface, so the image does not depend on the machine. */
+.shot-page { background: #fff; font-family: "Noto Sans", var(--sans); }
+.shot { width: 1508px; padding: 24px; }
+.shot-title { margin: 0 0 0.9rem; font-size: 1.3rem; font-weight: 700; letter-spacing: -0.01em; }
+.shot .scroll { overflow: hidden; box-shadow: none; }
+.shot .notes { margin: 1rem 0 0; }
+.shot .back-ref { display: none; }
+.shot-source { margin: 0.8rem 0 0; font-size: 0.82rem; color: var(--muted); text-align: right; }
+
 /* Print: used for the PDF version of the guide. */
 @page { size: A4; margin: 16mm 19mm; }
 @media print {
@@ -424,7 +434,7 @@ footer p:first-of-type { display: block; }
     --child-1: #c9dcf1; --child-2: #dce9f6; --child-3: #eff5fb;
     --na: #efeeeb; --rule: rgb(22 24 29 / 0.09);
   }
-  body { font-size: 9.6pt; line-height: 1.42; background: #fff; }
+  body { font-family: "Noto Sans", var(--sans); font-size: 9.6pt; line-height: 1.42; background: #fff; }
   .backdrop, .top nav, .back, .jump, .no-print, footer p:last-child { display: none; }
   .print-only { display: block; }
   .print-inline { display: inline; }

@@ -5,6 +5,9 @@ Reads data/implementations.yaml and the HTML fragments in content/, and writes
   site/index.html                        implementations table and overview
   site/getting-started/index.html        the getting-started guide
   site/getting-started/<PDF_NAME>        the guide as PDF (with --pdf-browser)
+  site/<PNG_NAME>                        the table as an image (with --pdf-browser)
+  site/<PNG_TABLE_ONLY_NAME>             the same without title, notes and source;
+                                         published but not linked from the page
   site/implementations.json              the table data, normalised
 
 Usage:  python build.py [--pdf-browser chromium] [--pdf-no-sandbox]
@@ -30,6 +33,8 @@ SITE_URL = "https://labs.desec.io/ds-automation/"
 REPO_URL = "https://github.com/desec-labs/ds-automation"
 CONTACT = "support@desec.io"
 PDF_NAME = "DS-Automation-Getting-Started.pdf"
+PNG_NAME = "DS-Automation-Implementations.png"
+PNG_TABLE_ONLY_NAME = "DS-Automation-Implementations-Table-Only.png"
 
 SIDES = {
     "parent": "Parent side: registries",
@@ -475,6 +480,37 @@ def layout(*, title, description, canonical, base, body):
 """
 
 
+def image_page(data, table_only=False):
+    """The table on its own, rendered to PNG: with title, notes and source
+    line, or with `table_only` just the table."""
+    title = "" if table_only else (
+        '<p class="shot-title">DS automation: implementations at registries and DNS operators</p>'
+    )
+    below = "" if table_only else (
+        f'{notes_html(data)}\n    <p class="shot-source">As of {long_date(data["updated"])} · {SITE_URL}</p>'
+    )
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>DS Automation: implementations</title>
+  <meta name="color-scheme" content="light">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="shot-page">
+  <div class="shot">
+    {title}
+    <div class="scroll">
+{combined_table(data)}
+    </div>
+    {below}
+  </div>
+</body>
+</html>
+"""
+
+
 def index_page(data):
     gtld, gtld_updated = fragment("gtld-status.html")
     asof = f'<p class="asof">As of {long_date(gtld_updated)}</p>' if gtld_updated else ""
@@ -616,9 +652,35 @@ def print_pdf(browser, page, target, no_sandbox):
         sys.exit(f"PDF was not written to {target}")
 
 
+def render_png(browser, page, target, no_sandbox):
+    """Screenshot `page` at twice the CSS resolution and trim the empty space
+    around the content, leaving a margin."""
+    from PIL import Image, ImageChops
+
+    scale, width, height, margin = 2, 1556, 2600, 24
+    cmd = [browser, "--headless=new", "--disable-gpu", "--hide-scrollbars",
+           f"--force-device-scale-factor={scale}", f"--window-size={width},{height}"]
+    if no_sandbox:
+        cmd.append("--no-sandbox")
+    cmd += [f"--screenshot={target}", page.as_uri()]
+    subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=120)
+    if not target.is_file():
+        sys.exit(f"PNG was not written to {target}")
+    image = Image.open(target).convert("RGB")
+    blank = Image.new("RGB", image.size, image.getpixel((0, 0)))
+    box = ImageChops.difference(image, blank).getbbox()
+    if not box:
+        sys.exit("PNG of the table is empty")
+    if box[3] >= image.height - 1:
+        sys.exit("table is taller than the screenshot window; raise the height in render_png")
+    pad = margin * scale
+    box = (max(box[0] - pad, 0), max(box[1] - pad, 0), min(box[2] + pad, image.width), min(box[3] + pad, image.height))
+    image.crop(box).save(target, optimize=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--pdf-browser", help="Chrome/Chromium binary used to print the guide to PDF")
+    parser.add_argument("--pdf-browser", help="Chrome/Chromium binary used to print the guide to PDF and render the table as PNG")
     parser.add_argument("--pdf-no-sandbox", action="store_true", help="pass --no-sandbox to the browser (CI)")
     args = parser.parse_args()
 
@@ -636,11 +698,16 @@ def main():
     guide.write_text(guide_page(with_pdf=bool(args.pdf_browser)), encoding="utf-8")
     if args.pdf_browser:
         print_pdf(args.pdf_browser, guide, SITE / "getting-started" / PDF_NAME, args.pdf_no_sandbox)
+        shot = SITE / "table-image.html"
+        for name, table_only in ((PNG_NAME, False), (PNG_TABLE_ONLY_NAME, True)):
+            shot.write_text(image_page(data, table_only), encoding="utf-8")
+            render_png(args.pdf_browser, shot, SITE / name, args.pdf_no_sandbox)
+        shot.unlink()
 
     ops = data["operators"]
     print(f"built {SITE.relative_to(ROOT)}/: {len(ops)} operators, "
           f"{sum(r['kind'] != 'group' for r in data['rows'])} rows, {len(data['notes'])} notes"
-          + (", PDF" if args.pdf_browser else ""))
+          + (", PDF, PNG" if args.pdf_browser else ""))
 
 
 if __name__ == "__main__":
