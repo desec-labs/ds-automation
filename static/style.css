@@ -93,8 +93,9 @@ code { font-family: var(--mono); font-size: 0.9em; }
   padding-inline: clamp(1.25rem, 4vw, 2.5rem);
 }
 .wrap { max-width: 70rem; }
-/* The combined table is wider than the text column. */
-.breakout { max-width: 96rem; }
+/* The combined table is wider than the text column, and needs the width
+   more than it needs a margin. */
+.breakout { max-width: 96rem; padding-inline: 1.25rem; }
 
 /* Soft amber glow and dot grid behind the top of the page */
 .backdrop {
@@ -202,6 +203,9 @@ p { margin: 0 0 1rem; }
 /* Implementations table */
 
 .impl-wide, .back-wide { display: none; }
+/* The one-sided tables may be a little wider than the text column, so that
+   the parent side fits without scrolling on a mid-sized screen. */
+.impl-narrow { max-width: 76rem; }
 .impl-narrow h3:first-child { margin-top: 0.5rem; }
 .impl-narrow h3 .detail { margin-left: 0.3rem; font-weight: 400; font-size: 0.85rem; color: var(--muted); }
 @media (min-width: 90rem) {
@@ -254,7 +258,7 @@ p { margin: 0 0 1rem; }
   vertical-align: top;
 }
 .impl tbody tr:last-child > * { border-bottom: none; }
-.impl-combined :is(th, td):not(.label) { padding-inline: 0.35rem; }
+.impl-combined :is(th, td):not(.label) { padding-inline: 0.25rem; }
 
 .impl thead th {
   vertical-align: bottom;
@@ -324,6 +328,7 @@ p { margin: 0 0 1rem; }
 .impl .mark { font-size: 1.05rem; }
 .v-yes .mark, .mark.v-yes, .v-planned .mark, .mark.v-planned { color: var(--yes); }
 .v-no .mark, .mark.v-no, .v-planned-no .mark, .mark.v-planned-no { color: var(--no); }
+.v-unknown .mark { color: var(--muted); }
 .impl .note { display: block; margin-top: 0.1rem; font-size: 0.78rem; color: var(--muted); text-wrap: balance; }
 .impl .text { font-variant-numeric: tabular-nums; text-wrap: balance; }
 .fn { margin-left: 0.1rem; font-size: 0.7rem; line-height: 0; }

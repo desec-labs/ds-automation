@@ -8,6 +8,7 @@
 #   no          not supported                      shown as  ✗
 #   planned     planned, not yet in production     shown as (✓)
 #   planned-no  planned launch without the feature shown as (✗)
+#   unknown     not known                          shown as  ?
 #   (omit the row for an operator when it does not apply)
 #
 # A cell is either a bare value (`rfc8078: yes`) or a mapping with any of
@@ -173,6 +174,23 @@ operators:
           - >-
             For domains with third-party nameservers, .se/.nu-registrars are
             contractually obliged to provide an interface for DS management.
+
+  - id: sk
+    name: .sk
+    side: parent
+    cells:
+      launch: "2020"
+      rfc7344: {value: yes, note: daily}
+      rfc8078: {value: yes, note: weekly}
+      rfc9615: no
+      notify-endpoint: no
+      notify-reports: no
+      cds-cdnskey: {value: no, note: CDS only}
+      cross-ns: no
+      ttl-reduction: no
+      registry-lock: unknown
+      registrar-notification: unknown
+      manual-interface: unknown
 
   - id: uz
     name: .uz
