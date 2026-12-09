@@ -270,6 +270,13 @@ def inline(text):
     return re.sub(r"`([^`]+)`", r"<code>\1</code>", esc(str(text)))
 
 
+def note_html(text):
+    """A cell's note. A number stays on one line with its unit, and a slash
+    allows a line break after it, so '10 min/12 hrs' wraps into its two halves."""
+    text = re.sub(r"(?<=\d) (?=[^\W\d])", "&nbsp;", inline(text))
+    return re.sub(r"(?<!<)/(?=\w)", "/<wbr>", text)
+
+
 def long_date(d):
     return f"{d.day} {d.strftime('%B %Y')}"
 
@@ -328,7 +335,7 @@ def cell_html(cell, extra_class="", layout="wide"):
     for n in cell["footnotes"]:
         parts.append(f'<sup class="fn" id="ref-{layout}-{n}"><a href="#note-{n}" aria-label="Note {n}">{n}</a></sup>')
     if cell["note"]:
-        parts.append(f'<span class="note">{inline(cell["note"])}</span>')
+        parts.append(f'<span class="note">{note_html(cell["note"])}</span>')
     return f'<td class="{" ".join(classes)}">{"".join(parts)}</td>'
 
 
@@ -544,7 +551,7 @@ def image_page(data, table_only=False):
   <link rel="stylesheet" href="style.css">
 </head>
 <body class="shot-page">
-  <div class="shot ops-{len(data["operators"])}">
+  <div class="shot">
     {title}
     <div class="scroll">
 {combined_table(data)}
@@ -596,7 +603,7 @@ def index_page(data):
       </p>
     </section>
 
-    <div class="impl-wide breakout ops-{len(data["operators"])}">
+    <div class="impl-wide breakout">
       <div class="scroll">
 {combined_table(data)}
       </div>

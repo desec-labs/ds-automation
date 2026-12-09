@@ -94,7 +94,7 @@ code { font-family: var(--mono); font-size: 0.9em; }
 }
 .wrap { max-width: 70rem; }
 /* The combined table is wider than the text column. */
-.breakout { max-width: 112rem; }
+.breakout { max-width: 96rem; }
 
 /* Soft amber glow and dot grid behind the top of the page */
 .backdrop {
@@ -203,9 +203,7 @@ p { margin: 0 0 1rem; }
 
 .impl-wide, .back-wide { display: none; }
 .impl-narrow h3:first-child { margin-top: 0.5rem; }
-/* From this width on, the combined table fits with its 15 operator columns;
-   with more of them it scrolls sideways. */
-@media (min-width: 106rem) {
+@media (min-width: 90rem) {
   .impl-wide { display: block; }
   .back-wide { display: inline; }
   .impl-narrow, .back-narrow { display: none; }
@@ -229,19 +227,19 @@ p { margin: 0 0 1rem; }
   font-size: 0.86rem;
   line-height: 1.35;
 }
-/* Fixed layout: every operator column gets the same width. In the one-sided
-   tables the widths below are minimums; a wider table grows all columns in
-   proportion, a narrower container scrolls. In the combined table the
-   operator columns are narrower and keep their width, and the two label
-   columns share the rest, so that wide screens give the labels room; the
-   minimum width keeps the labels from collapsing when there is none. The
-   generator states the number of operator columns (--n, see .ops-N below). */
-.impl { table-layout: fixed; --op: 6.2rem; }
-.impl-combined { --op: 5.6rem; min-width: calc(var(--n) * var(--op) + 6px + 2 * 8.5rem); }
+/* One-sided tables, fixed layout: every operator column gets the same width.
+   The widths below are minimums; a wider table grows all columns in
+   proportion, a narrower container scrolls. */
+.impl { table-layout: fixed; }
 .impl .c-label { width: 13.9rem; }
-.impl-combined .c-label { width: auto; }
-.impl .c-op { width: var(--op); }
-.impl .c-edge { width: calc(var(--op) + 6px); }
+.impl .c-op { width: 6.2rem; }
+/* Combined table: with this many operators, equal columns do not fit. The
+   browser sizes each column to its content; a narrower container scrolls.
+   The label columns state a modest width, so that spare room goes to the
+   operator columns first. */
+.impl-combined { table-layout: auto; }
+.impl-combined .c-label { width: 10.5rem; }
+.impl-combined .c-op { width: auto; }
 
 .s-parent { --t1: var(--parent-1); --t2: var(--parent-2); --t3: var(--parent-3); }
 .s-child { --t1: var(--child-1); --t2: var(--child-2); --t3: var(--child-3); }
@@ -270,7 +268,7 @@ p { margin: 0 0 1rem; }
   text-transform: uppercase;
   white-space: nowrap;
 }
-.impl thead .detail { display: block; font-weight: 400; font-size: 0.78rem; color: var(--muted); }
+.impl thead .detail { display: block; font-weight: 400; font-size: 0.78rem; color: var(--muted); white-space: nowrap; }
 
 .impl .label {
   text-align: left;
@@ -324,8 +322,6 @@ p { margin: 0 0 1rem; }
 .ops-1 { --n: 1; } .ops-2 { --n: 2; } .ops-3 { --n: 3; } .ops-4 { --n: 4; }
 .ops-5 { --n: 5; } .ops-6 { --n: 6; } .ops-7 { --n: 7; } .ops-8 { --n: 8; }
 .ops-9 { --n: 9; } .ops-10 { --n: 10; } .ops-11 { --n: 11; } .ops-12 { --n: 12; }
-.ops-13 { --n: 13; } .ops-14 { --n: 14; } .ops-15 { --n: 15; } .ops-16 { --n: 16; }
-.ops-17 { --n: 17; } .ops-18 { --n: 18; } .ops-19 { --n: 19; } .ops-20 { --n: 20; }
 .impl-narrow .scroll {
   --w: calc(13.9rem + var(--n) * 6.2rem + 2px);
   width: min(100%, max(var(--w), calc((1.25 * var(--w) - 100%) * 9999)));
@@ -493,11 +489,9 @@ footer p:first-of-type { display: block; }
 }
 
 /* The table as an image: build.py renders this page and takes a screenshot.
-   Fixed width and typeface, so the image does not depend on the machine: the
-   operator columns, the gap and the border, and 25rem for the two label
-   columns and the padding. */
+   Fixed width and typeface, so the image does not depend on the machine. */
 .shot-page { background: #fff; font-family: "Noto Sans", var(--sans); }
-.shot { width: calc(var(--n) * 5.6rem + 8px + 2 * 12.5rem); padding: 24px; }
+.shot { width: 1508px; padding: 24px; }
 .shot-title { margin: 0 0 0.9rem; font-size: 1.3rem; font-weight: 700; letter-spacing: -0.01em; }
 .shot .scroll { overflow: hidden; box-shadow: none; }
 .shot .notes { margin: 1rem 0 0; }
