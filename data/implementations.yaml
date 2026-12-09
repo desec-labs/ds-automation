@@ -1,4 +1,5 @@
-# DS automation implementations, as provided by each operator.
+# DS automation implementations, as provided by each operator or taken from
+# public sources (see `sources`).
 #
 # This file is the single source for the table on
 # https://labs.desec.io/ds-automation/ -- run build.py to regenerate the page.
@@ -29,6 +30,12 @@
 #   group: rir
 # The operators of a group follow the others on that side, after a small gap.
 # `groups` below gives each group its heading; further lines are set smaller.
+#
+# Where an operator's details come from is noted with
+#   sources:
+#     - what: the details concerned (omit for all of them)
+#       from: a link, or how we learned it
+# The build does not use this.
 #
 # A row that needs no support of its own on one side says so with
 #   implied: {child: "text shown across that side's columns"}
@@ -128,6 +135,8 @@ operators:
       registry-lock: yes
       registrar-notification: {value: yes, note: custom EPP extension}
       manual-interface: no
+    sources:
+      - from: "the operator, out of band"
 
   - id: ch
     name: .ch/.li
@@ -152,6 +161,8 @@ operators:
         footnotes:
           - not implemented due to scarcity of events
           - DS information status available via a public web-based portal
+    sources:
+      - from: "the operator, out of band"
 
   - id: se
     name: .se/.nu
@@ -174,6 +185,8 @@ operators:
           - >-
             For domains with third-party nameservers, .se/.nu-registrars are
             contractually obliged to provide an interface for DS management.
+    sources:
+      - from: "the operator, out of band"
 
   - id: sk
     name: .sk
@@ -191,6 +204,8 @@ operators:
       registry-lock: unknown
       registrar-notification: unknown
       manual-interface: unknown
+    sources:
+      - from: "https://centralnic.support/hc/en-gb/articles/5957742209309-Automated-DNSSEC-Configuration-CDS-scanning"
 
   - id: uz
     name: .uz
@@ -208,6 +223,10 @@ operators:
       registry-lock: yes
       registrar-notification: no
       manual-interface: no
+    sources:
+      - from: "the operator, out of band"
+      - what: CDS only
+        from: "https://cctld.uz/dnssec/policy/?lang=eng"
 
   - id: ad
     name: .ad
@@ -225,6 +244,8 @@ operators:
       registry-lock: yes
       registrar-notification: yes
       manual-interface: no
+    sources:
+      - from: "the operator, out of band"
 
   - id: swiss
     name: .swiss/.сайт/.онлайн/.بازار
@@ -242,6 +263,8 @@ operators:
       registry-lock: planned
       registrar-notification: planned
       manual-interface: planned-no
+    sources:
+      - from: "the operator, out of band"
 
   - id: tel
     name: .tel
@@ -259,6 +282,8 @@ operators:
       registry-lock: planned
       registrar-notification: planned
       manual-interface: planned-no
+    sources:
+      - from: "the operator, out of band"
 
   - id: ripe
     name: RIPE NCC
@@ -287,6 +312,10 @@ operators:
         text: |-
           not applicable to reverse DNS
           (no registrar in between)
+    sources:
+      - from: "the operator, out of band"
+      - what: rows marked as not applicable
+        from: our own assessment
 
   # ---- child side: DNS operators -----------------------------------------
   - id: cloudflare
@@ -299,6 +328,8 @@ operators:
       notify-endpoint: {value: planned, note: "2027"}
       notify-reports: {value: planned, note: "2027"}
       cds-cdnskey: yes
+    sources:
+      - from: "the operator, out of band"
 
   - id: dnsimple
     name: DNSimple
@@ -310,6 +341,11 @@ operators:
       notify-endpoint: no
       notify-reports: no
       cds-cdnskey: yes
+    sources:
+      - what: "CDS/CDNSKEY publication, launch year"
+        from: "https://blog.dnsimple.com/2019/02/cds_cdnskey/"
+      - what: "authenticated bootstrapping, notifications"
+        from: no support known
 
   - id: godaddy
     name: GoDaddy
@@ -321,6 +357,13 @@ operators:
       notify-endpoint: no
       notify-reports: no
       cds-cdnskey: yes
+    sources:
+      - what: "CDS/CDNSKEY publication, launch year"
+        from: "presentation at ICANN 68, https://archive.icann.org/meetings/icann68/files/content=t_attachment,f_%22Dickson%20GoDaddy%20ICANN68%20DNSSEC%20Slides-v1_1.pdf%22/Dickson%20GoDaddy%20ICANN68%20DNSSEC%20Slides-v1_1.pdf"
+      - what: CDS/CDNSKEY publication
+        from: "the operator, out of band"
+      - what: "authenticated bootstrapping, notifications"
+        from: no support known
 
   - id: desec
     name: deSEC
@@ -332,6 +375,8 @@ operators:
       notify-endpoint: {value: planned, note: "2027"}
       notify-reports: {value: planned, note: "2027"}
       cds-cdnskey: yes
+    sources:
+      - from: our own service
 
   - id: glauca
     name: Glauca HexDNS
@@ -343,6 +388,15 @@ operators:
       notify-endpoint: no
       notify-reports: no
       cds-cdnskey: yes
+    sources:
+      - what: "CDS/CDNSKEY publication, authenticated bootstrapping"
+        from: "https://github.com/oskar456/cds-updates"
+      - what: launch year
+        from: "https://web.archive.org/web/20210226032723/https://docs.glauca.digital/domains/cds/"
+      - what: authenticated bootstrapping
+        from: DNS queries for glauca.digital and as207960.net on 2026-12-09
+      - what: notifications
+        from: no support known
 
   - id: rcodezero
     name: RcodeZero
@@ -354,6 +408,13 @@ operators:
       notify-endpoint: no
       notify-reports: no
       cds-cdnskey: yes
+    sources:
+      - what: "CDS/CDNSKEY publication, launch year"
+        from: "https://github.com/oskar456/cds-updates/commit/23eb5af91b57b31f0674e9c2350988ba34e9e57b"
+      - what: authenticated bootstrapping
+        from: "https://github.com/oskar456/cds-updates (lists no _dsboot publication)"
+      - what: notifications
+        from: no support known
 
   - id: irondns
     name: ironDNS
@@ -365,3 +426,5 @@ operators:
       notify-endpoint: {value: planned, note: "2027"}
       notify-reports: {value: planned, note: "2027"}
       cds-cdnskey: yes
+    sources:
+      - from: "the operator, out of band"
