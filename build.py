@@ -544,7 +544,7 @@ def image_page(data, table_only=False):
   <link rel="stylesheet" href="style.css">
 </head>
 <body class="shot-page">
-  <div class="shot">
+  <div class="shot ops-{len(data["operators"])}">
     {title}
     <div class="scroll">
 {combined_table(data)}
@@ -596,7 +596,7 @@ def index_page(data):
       </p>
     </section>
 
-    <div class="impl-wide breakout">
+    <div class="impl-wide breakout ops-{len(data["operators"])}">
       <div class="scroll">
 {combined_table(data)}
       </div>
@@ -769,7 +769,7 @@ def render_png(browser, page, target, no_sandbox):
     around the content, leaving a margin."""
     from PIL import Image, ImageChops
 
-    scale, width, height, margin = 2, 1556, 2600, 24
+    scale, width, height, margin = 2, 2400, 2600, 24
     cmd = [browser, "--headless=new", "--disable-gpu", "--hide-scrollbars",
            f"--force-device-scale-factor={scale}", f"--window-size={width},{height}"]
     if no_sandbox:
@@ -785,6 +785,8 @@ def render_png(browser, page, target, no_sandbox):
         sys.exit("PNG of the table is empty")
     if box[3] >= image.height - 1:
         sys.exit("table is taller than the screenshot window; raise the height in render_png")
+    if box[2] >= image.width - 1:
+        sys.exit("table is wider than the screenshot window; raise the width in render_png")
     pad = margin * scale
     box = (max(box[0] - pad, 0), max(box[1] - pad, 0), min(box[2] + pad, image.width), min(box[3] + pad, image.height))
     image.crop(box).save(target, optimize=True)
