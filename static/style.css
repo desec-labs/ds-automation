@@ -303,6 +303,17 @@ p { margin: 0 0 1rem; }
 .impl .block { padding: 0.6rem; text-align: center; vertical-align: middle; }
 .impl .block-end { border-bottom: none; }
 
+/* Rows that do not apply to one operator, with the reason. An operator's
+   column is narrow, so the text runs up the cell, one line beside the other. */
+.impl .na-rows { vertical-align: middle; }
+.impl .na-rows > span {
+  display: inline-block;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  white-space: nowrap;
+  text-align: center;
+}
+
 /* Gap between the two sides of the combined table. */
 .impl .edge { border-left: 6px solid var(--surface); }
 .impl .mark { font-weight: 700; }

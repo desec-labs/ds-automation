@@ -16,6 +16,12 @@
 #   footnotes: list of footnote texts; numbered automatically in table order
 # Rows of kind "text" (such as launch) take a plain string instead.
 #
+# Consecutive rows that do not apply to one operator can say why, in one cell
+# across them; the operator then has no cells in those rows:
+#   not_applicable:
+#     - rows: [registry-lock, registrar-notification]
+#       text: reason shown greyed out; a line break is kept
+#
 # A row that needs no support of its own on one side says so with
 #   implied: {child: "text shown across that side's columns"}
 # Operators on that side then have no cell in that row. A row or group that
@@ -245,6 +251,11 @@ operators:
       cds-cdnskey: {value: no, note: CDS only}
       cross-ns: no
       ttl-reduction: no
+    not_applicable:
+      - rows: [registry-lock, registrar-notification, manual-interface]
+        text: |-
+          not applicable to reverse DNS
+          (no registrar in between)
 
   # ---- child side: DNS operators -----------------------------------------
   - id: cloudflare

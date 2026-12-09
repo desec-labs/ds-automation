@@ -192,6 +192,35 @@ def _normalise_cell(raw, row, where):
     return cell
 
 
+def _not_applicable(op, rows, cells):
+    """An operator's `not_applicable` blocks: consecutive rows that do not
+    apply to it, each block shown as one cell with its remark."""
+    index = {r["id"]: i for i, r in enumerate(rows)}
+    side_rows = [r["id"] for r in rows if r["kind"] != "group" and r["labels"][op["side"]]]
+    blocks, seen = [], set()
+    for block in op.get("not_applicable") or []:
+        where = f"operator {op['id']!r}, not_applicable"
+        unknown = set(block) - {"rows", "text"}
+        if unknown:
+            raise DataError(f"{where}: unknown keys {sorted(unknown)}")
+        ids, text = block.get("rows") or [], block.get("text")
+        if not ids or not isinstance(text, str) or not text.strip():
+            raise DataError(f"{where}: needs 'rows' and 'text'")
+        for row_id in ids:
+            if row_id not in side_rows:
+                raise DataError(f"{where}: {row_id!r} is not a {op['side']}-side row")
+            row = rows[index[row_id]]
+            if row["implied"][op["side"]] or row["not_applicable"][op["side"]]:
+                raise DataError(f"{where}: row {row_id!r} has a remark for the whole {op['side']} side")
+            if row_id in cells or row_id in seen:
+                raise DataError(f"{where}: row {row_id!r} is given twice")
+            seen.add(row_id)
+        if [index[i] for i in ids] != list(range(index[ids[0]], index[ids[0]] + len(ids))):
+            raise DataError(f"{where}: rows must follow each other in the table")
+        blocks.append({"rows": list(ids), "text": text.strip(), "last": ids[-1] == side_rows[-1]})
+    return blocks
+
+
 def load_data(path):
     raw = yaml.safe_load(path.read_text(encoding="utf-8"))
     updated = raw.get("updated")
@@ -226,6 +255,7 @@ def load_data(path):
                 "detail": op.get("detail"),
                 "side": op["side"],
                 "cells": cells,
+                "not_applicable": _not_applicable(op, rows, cells),
             }
         )
     # Parent-side operators first, each side in file order.
@@ -257,7 +287,10 @@ def export_json(data):
                 {k: r[k] for k in ("id", "kind", "group", "rfc", "bcp", "year", "hint", "labels", "implied", "not_applicable")}
                 for r in data["rows"]
             ],
-            "operators": data["operators"],
+            "operators": [
+                {**op, "not_applicable": [{k: b[k] for k in ("rows", "text")} for b in op["not_applicable"]]}
+                for op in data["operators"]
+            ],
             "notes": {str(i): text for i, text in enumerate(data["notes"], 1)},
         },
         ensure_ascii=False,
@@ -343,6 +376,13 @@ def cell_html(cell, extra_class="", layout="wide"):
     return f'<td class="{" ".join(classes)}">{"".join(parts)}</td>'
 
 
+def block_cell(block, extra_class):
+    """Rows that do not apply to one operator: one cell over all of them, with
+    the reason. The stylesheet runs the text up the cell."""
+    cls = f"cell implied empty na-rows {extra_class}" + (" block-end" if block["last"] else "")
+    return f'<td class="{cls}" rowspan="{len(block["rows"])}"><span>{lines_html(block["text"])}</span></td>'
+
+
 def label_cell(row, side, ops, extra_class=""):
     """Row label for one side; greyed out when the row applies to none of its operators."""
     cls = f"label {extra_class}s-{side}"
@@ -362,10 +402,16 @@ def side_cells(row, side, ops, edge=False, layout="wide"):
         return [f'<td class="cell implied s-{side}{first}" colspan="{len(ops)}">{inline(row["implied"][side])}</td>']
     if row["not_applicable"][side]:
         return [f'<td class="cell implied empty s-{side}{first}" colspan="{len(ops)}">{inline(row["not_applicable"][side])}</td>']
-    return [
-        cell_html(op["cells"].get(row["id"]), f"s-{side}" + (first if i == 0 else ""), layout)
-        for i, op in enumerate(ops)
-    ]
+    cells = []
+    for i, op in enumerate(ops):
+        cls = f"s-{side}" + (first if i == 0 else "")
+        block = next((b for b in op["not_applicable"] if row["id"] in b["rows"]), None)
+        if block is None:
+            cells.append(cell_html(op["cells"].get(row["id"]), cls, layout))
+        elif block["rows"][0] == row["id"]:
+            cells.append(block_cell(block, cls))
+        # The block's other rows are covered by the cell in its first row.
+    return cells
 
 
 def name_html(name):
@@ -383,6 +429,11 @@ def name_html(name):
         out.append(text)
     middle = len(parts) // 2 if len(parts) > 2 else 0
     return "".join(("/<wbr>" if i == middle else "/") + text if i else text for i, text in enumerate(out))
+
+
+def lines_html(text):
+    """Text in which a line break is kept."""
+    return "<br>".join(inline(line) for line in str(text).splitlines())
 
 
 def operator_th(op, extra_class=""):
