@@ -293,7 +293,7 @@ operators:
     name: Cloudflare
     side: child
     cells:
-      launch: "2018"
+      launch: "2017"
       rfc7344: yes
       rfc9615: yes
       notify-endpoint: {value: planned, note: "2027"}
