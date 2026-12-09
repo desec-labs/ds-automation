@@ -23,7 +23,7 @@
 #   not_applicable: {child: "text shown greyed out"}
 
 # Date the information was last reviewed (YYYY-MM-DD).
-updated: 2026-12-08
+updated: 2026-12-09
 
 rows:
   - id: launch
@@ -166,7 +166,7 @@ operators:
       rfc9615: no
       notify-endpoint: no
       notify-reports: no
-      cds-cdnskey: no
+      cds-cdnskey: {value: no, note: CDS only}
       cross-ns: no
       ttl-reduction: {value: no, note: TTL = 4 hrs}
       registry-lock: yes
@@ -258,6 +258,28 @@ operators:
       notify-reports: {value: planned, note: "2027"}
       cds-cdnskey: yes
 
+  - id: dnsimple
+    name: DNSimple
+    side: child
+    cells:
+      launch: "2019"
+      rfc7344: yes
+      rfc9615: no
+      notify-endpoint: no
+      notify-reports: no
+      cds-cdnskey: yes
+
+  - id: godaddy
+    name: GoDaddy
+    side: child
+    cells:
+      launch: "2020"
+      rfc7344: yes
+      rfc9615: no
+      notify-endpoint: no
+      notify-reports: no
+      cds-cdnskey: yes
+
   - id: desec
     name: deSEC
     side: child
@@ -267,6 +289,28 @@ operators:
       rfc9615: yes
       notify-endpoint: {value: planned, note: "2027"}
       notify-reports: {value: planned, note: "2027"}
+      cds-cdnskey: yes
+
+  - id: glauca
+    name: Glauca HexDNS
+    side: child
+    cells:
+      launch: "2021"
+      rfc7344: yes
+      rfc9615: yes
+      notify-endpoint: no
+      notify-reports: no
+      cds-cdnskey: yes
+
+  - id: rcodezero
+    name: RcodeZero
+    side: child
+    cells:
+      launch: "2024"
+      rfc7344: yes
+      rfc9615: no
+      notify-endpoint: no
+      notify-reports: no
       cds-cdnskey: yes
 
   - id: irondns
