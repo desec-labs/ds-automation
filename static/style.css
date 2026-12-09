@@ -234,6 +234,7 @@ p { margin: 0 0 1rem; }
 .impl { table-layout: fixed; }
 .impl .c-label { width: 13.9rem; }
 .impl .c-op { width: 6.2rem; }
+.impl .c-edge { width: calc(6.2rem + 6px); }
 /* Combined table: with this many operators, equal columns do not fit. The
    browser sizes each column to its content; a narrower container scrolls.
    The label columns state a modest width, so that spare room goes to the
@@ -271,6 +272,8 @@ p { margin: 0 0 1rem; }
   vertical-align: middle;
 }
 .impl thead .side .detail { text-transform: none; }
+/* Heading of a group of operators that is set apart on its side. */
+.impl thead .side-group { text-transform: none; }
 /* An internationalised TLD: its title gives the A-label. */
 .impl thead .idn { cursor: help; }
 .impl thead .detail { display: block; font-weight: 400; font-size: 0.78rem; color: var(--muted); white-space: nowrap; }
@@ -314,7 +317,8 @@ p { margin: 0 0 1rem; }
   text-align: center;
 }
 
-/* Gap between the two sides of the combined table. */
+/* Gap between the two sides of the combined table, and before a group of
+   operators that is set apart on its side. */
 .impl .edge { border-left: 6px solid var(--surface); }
 .impl .mark { font-weight: 700; }
 .impl .mark { font-size: 1.05rem; }

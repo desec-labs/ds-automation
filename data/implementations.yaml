@@ -22,6 +22,11 @@
 #     - rows: [registry-lock, registrar-notification]
 #       text: reason shown greyed out; a line break is kept
 #
+# An operator can be set apart from the others on its side with
+#   group: rir
+# The operators of a group follow the others on that side, after a small gap.
+# `groups` below gives each group its heading; further lines are set smaller.
+#
 # A row that needs no support of its own on one side says so with
 #   implied: {child: "text shown across that side's columns"}
 # Operators on that side then have no cell in that row. A row or group that
@@ -30,6 +35,11 @@
 
 # Date the information was last reviewed (YYYY-MM-DD).
 updated: 2026-12-09
+
+groups:
+  rir: |-
+    RIRs
+    reverse DNS
 
 rows:
   - id: launch
@@ -234,6 +244,7 @@ operators:
     name: RIPE NCC
     detail: reverse DNS
     side: parent
+    group: rir
     cells:
       launch: "2021"
       rfc7344: {value: yes, note: daily}

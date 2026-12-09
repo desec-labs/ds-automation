@@ -192,6 +192,13 @@ def _normalise_cell(raw, row, where):
     return cell
 
 
+def _group(op, groups):
+    group = op.get("group")
+    if group is not None and group not in groups:
+        raise DataError(f"operator {op['id']!r}: group must be one of {sorted(groups)}, got {group!r}")
+    return group
+
+
 def _not_applicable(op, rows, cells):
     """An operator's `not_applicable` blocks: consecutive rows that do not
     apply to it, each block shown as one cell with its remark."""
@@ -230,6 +237,8 @@ def load_data(path):
     rows = _flatten_rows(raw["rows"])
     by_id = {r["id"]: r for r in rows}
 
+    group_names = {str(k): str(v).strip() for k, v in (raw.get("groups") or {}).items()}
+
     operators = []
     for op in raw["operators"]:
         if op.get("side") not in SIDES:
@@ -254,12 +263,18 @@ def load_data(path):
                 "name": op["name"],
                 "detail": op.get("detail"),
                 "side": op["side"],
+                "group": _group(op, group_names),
                 "cells": cells,
                 "not_applicable": _not_applicable(op, rows, cells),
             }
         )
-    # Parent-side operators first, each side in file order.
-    operators.sort(key=lambda o: list(SIDES).index(o["side"]))
+    # Parent-side operators first; on each side those without a group, then
+    # the groups in the order they first appear. Otherwise file order.
+    groups = list(dict.fromkeys((o["side"], o["group"]) for o in operators if o["group"]))
+    operators.sort(key=lambda o: (list(SIDES).index(o["side"]), groups.index((o["side"], o["group"])) + 1 if o["group"] else 0))
+    # A gap sets a group off from the operators before it.
+    for before, op in zip([None] + operators, operators):
+        op["gap"] = bool(before) and before["side"] == op["side"] and before["group"] != op["group"]
 
     # Number footnotes in reading order: row by row, left to right.
     notes = []
@@ -274,7 +289,7 @@ def load_data(path):
                 numbers.append(len(notes))
             cell["footnotes"] = numbers
 
-    return {"updated": updated, "rows": rows, "operators": operators, "notes": notes}
+    return {"updated": updated, "rows": rows, "groups": group_names, "operators": operators, "notes": notes}
 
 
 def export_json(data):
@@ -287,8 +302,12 @@ def export_json(data):
                 {k: r[k] for k in ("id", "kind", "group", "rfc", "bcp", "year", "hint", "labels", "implied", "not_applicable")}
                 for r in data["rows"]
             ],
+            "groups": data["groups"],
             "operators": [
-                {**op, "not_applicable": [{k: b[k] for k in ("rows", "text")} for b in op["not_applicable"]]}
+                {
+                    **{k: v for k, v in op.items() if k != "gap"},
+                    "not_applicable": [{k: b[k] for k in ("rows", "text")} for b in op["not_applicable"]],
+                }
                 for op in data["operators"]
             ],
             "notes": {str(i): text for i, text in enumerate(data["notes"], 1)},
@@ -340,13 +359,14 @@ def label_html(row, side):
     return f'<span class="what">{label}</span>'
 
 
-def group_cells(row, side, n, mirrored=False):
+def group_cells(row, side, ops, mirrored=False):
     """Heading row of a group for one side: the heading in the label column
     and an empty cell per operator. `mirrored` puts the label last and marks
-    the first cell as the edge between the sides."""
+    the first cell as the edge between the sides. The band runs across the
+    gap before a group of operators."""
     label_cls = f'label {"label-child " if mirrored else ""}s-{side}'
     label = f'<th scope="row" class="{label_cls}">{label_html(row, side)}</th>'
-    cells = [f'<td class="s-{side}{" edge" if mirrored and i == 0 else ""}"></td>' for i in range(n)]
+    cells = [f'<td class="s-{side}{" edge" if mirrored and i == 0 else ""}"></td>' for i in range(len(ops))]
     return cells + [label] if mirrored else [label] + cells
 
 
@@ -404,7 +424,7 @@ def side_cells(row, side, ops, edge=False, layout="wide"):
         return [f'<td class="cell implied empty s-{side}{first}" colspan="{len(ops)}">{inline(row["not_applicable"][side])}</td>']
     cells = []
     for i, op in enumerate(ops):
-        cls = f"s-{side}" + (first if i == 0 else "")
+        cls = f"s-{side}" + (first if i == 0 else " edge" if op["gap"] else "")
         block = next((b for b in op["not_applicable"] if row["id"] in b["rows"]), None)
         if block is None:
             cells.append(cell_html(op["cells"].get(row["id"]), cls, layout))
@@ -436,8 +456,31 @@ def lines_html(text):
     return "<br>".join(inline(line) for line in str(text).splitlines())
 
 
-def operator_th(op, extra_class=""):
-    detail = f'<span class="detail">{inline(op["detail"])}</span>' if op["detail"] else ""
+def side_headings(data, side, ops, mirrored=False):
+    """Top heading of one side in the combined table: its title over the label
+    column and the operators without a group, then each group's name over its
+    operators, set off by the gap. Further lines of a group's name are set
+    like an operator's detail line. `mirrored` as in group_cells."""
+    spans = [[SIDES[side], sum(not op["group"] for op in ops), False]]
+    for op in ops:
+        if op["gap"]:
+            spans.append([data["groups"][op["group"]], 0, True])
+        if op["group"]:
+            spans[-1][1] += 1
+    spans[-1 if mirrored else 0][1] += 1  # the label column
+    cells = []
+    for i, (title, columns, is_group) in enumerate(spans):
+        cls = f"side s-{side}" + (" side-group" if is_group else "") + (" edge" if is_group or (mirrored and i == 0) else "")
+        first, *more = title.splitlines()
+        if not is_group:
+            more = [SIDE_DETAILS[side]] if side in SIDE_DETAILS else []
+        text = inline(first) + "".join(f'<span class="detail">{inline(line)}</span>' for line in more)
+        cells.append(f'<th class="{cls}" colspan="{columns}" scope="colgroup">{text}</th>')
+    return cells
+
+
+def operator_th(op, extra_class="", with_detail=True):
+    detail = f'<span class="detail">{inline(op["detail"])}</span>' if op["detail"] and with_detail else ""
     cls = f' class="{extra_class}"' if extra_class else ""
     return f'<th scope="col"{cls}>{detail}{name_html(op["name"])}</th>'
 
@@ -449,9 +492,10 @@ def operator_th(op, extra_class=""):
 def colgroup(first, second=None):
     """Column widths: a label column, then equally wide operator columns.
     With `second`, a second block of operators and its label column follow."""
-    cols = ['<col class="c-label">'] + ['<col class="c-op">'] * first
+    col = lambda op, edge=False: f'<col class="c-op{" c-edge" if edge or op["gap"] else ""}">'
+    cols = ['<col class="c-label">'] + [col(op) for op in first]
     if second is not None:
-        cols += ['<col class="c-op c-edge">'] + ['<col class="c-op">'] * (second - 1) + ['<col class="c-label">']
+        cols += [col(op, i == 0) for i, op in enumerate(second)] + ['<col class="c-label">']
     return "<colgroup>" + "".join(cols) + "</colgroup>"
 
 
@@ -467,12 +511,15 @@ def combined_table(data):
     # Sides on which a group has rows; the other half of its heading is greyed out.
     populated = {(r["group"], s) for r in data["rows"] for s in SIDES if r["group"] and r["labels"][s]}
 
-    out = ['<table class="impl impl-combined">', colgroup(len(parents), len(children)), "<thead>", "<tr>"]
-    out.append(f'<th class="side s-parent" colspan="{len(parents) + 1}" scope="colgroup">{esc(SIDES["parent"])}{side_detail("parent")}</th>')
-    out.append(f'<th class="side s-child edge" colspan="{len(children) + 1}" scope="colgroup">{esc(SIDES["child"])}{side_detail("child")}</th>')
+    out = ['<table class="impl impl-combined">', colgroup(parents, children), "<thead>", "<tr>"]
+    out.extend(side_headings(data, "parent", parents))
+    out.extend(side_headings(data, "child", children, mirrored=True))
     out.append("</tr>\n<tr>")
     out.append('<td class="corner s-parent"></td>')
-    out.extend(operator_th(op, edge(op)) for op in ops)
+    # The row of names runs across the gap before a group, like the group
+    # headings below. The group's heading above says what sets it apart, so
+    # its operators need no detail line here.
+    out.extend(operator_th(op, edge(op), with_detail=not op["group"]) for op in ops)
     out.append('<td class="corner s-child"></td>')
     out.append("</tr>\n</thead>\n<tbody>")
     for row in data["rows"]:
@@ -483,7 +530,7 @@ def combined_table(data):
             for side, side_ops in (("parent", parents), ("child", children)):
                 mirrored = side == "child"
                 if (row["id"], side) in populated:
-                    out.extend(group_cells(row, side, len(side_ops), mirrored))
+                    out.extend(group_cells(row, side, side_ops, mirrored))
                 else:
                     out.append(group_block(row, side, len(side_ops) + 1, len(members) + 1, mirrored, last))
             out.append("</tr>")
@@ -509,13 +556,15 @@ def side_table(data, side):
     # Skip group headings that have no rows on this side.
     populated = {r["group"] for r in rows if r["group"] and r["labels"][side]}
 
-    out = [f'<table class="impl impl-side s-{side}">', colgroup(len(ops)), "<thead>", "<tr>", '<td class="corner"></td>']
+    out = [f'<table class="impl impl-side s-{side}">', colgroup(ops), "<thead>", "<tr>", '<td class="corner"></td>']
+    # The row of names runs across the gap before a group of operators, like
+    # the group headings below.
     out.extend(operator_th(op) for op in ops)
     out.append("</tr>\n</thead>\n<tbody>")
     for row in rows:
         if row["kind"] == "group":
             if row["id"] in populated:
-                out.append('<tr class="group">' + "".join(group_cells(row, side, len(ops))) + "</tr>")
+                out.append('<tr class="group">' + "".join(group_cells(row, side, ops)) + "</tr>")
             continue
         if not row["labels"][side]:
             continue
@@ -636,7 +685,7 @@ def image_page(data, table_only=False):
 
 
 def side_detail(side):
-    """A side's remark, set small with its title."""
+    """A side's remark, for the heading over its one-sided table."""
     return f' <span class="detail">{esc(SIDE_DETAILS[side])}</span>' if side in SIDE_DETAILS else ""
 
 
