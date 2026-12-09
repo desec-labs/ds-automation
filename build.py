@@ -735,7 +735,7 @@ def index_page(data):
       <h2>Implementations</h2>
       <p>
         How registries and DNS operators have implemented DS automation.
-        The details were provided by each operator.<br>
+        The details were confirmed with each operator.<br>
         Last reviewed on {long_date(data["updated"])}.
       </p>
     </section>
