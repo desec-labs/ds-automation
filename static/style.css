@@ -516,6 +516,8 @@ footer p:first-of-type { display: block; }
 .shot .scroll { overflow: hidden; box-shadow: none; }
 .shot .notes { margin: 1rem 0 0; }
 .shot .back-ref { display: none; }
+/* A mark that leads to a section of the page leads nowhere in the image. */
+.shot .fn-see { display: none; }
 .shot-source { margin: 0.8rem 0 0; font-size: 0.82rem; color: var(--muted); text-align: right; }
 
 /* Print: used for the PDF version of the guide. */

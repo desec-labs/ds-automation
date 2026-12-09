@@ -14,7 +14,9 @@
 #   value:     one of the values above
 #   note:      short qualifier shown under the mark; `backticks` become code
 #   footnotes: list of footnote texts; numbered automatically in table order
-# Rows of kind "text" (such as launch) take a plain string instead.
+# Rows of kind "text" (such as launch) take a plain string instead, or a
+# mapping with `text:` and `see:`, an anchor on the page such as "#gtlds";
+# an asterisk after the text then leads there.
 #
 # Consecutive rows that do not apply to one operator can say why, in one cell
 # across them; the operator then has no cells in those rows:
@@ -210,7 +212,7 @@ operators:
     name: .swiss/.сайт/.онлайн/.بازار
     side: parent
     cells:
-      launch: "(2027)"
+      launch: {text: "(2027)", see: "#gtlds"}
       rfc7344: {value: planned, note: daily}
       rfc8078: planned
       rfc9615: planned
@@ -227,7 +229,7 @@ operators:
     name: .tel
     side: parent
     cells:
-      launch: "(2027)"
+      launch: {text: "(2027)", see: "#gtlds"}
       rfc7344: {value: planned, note: daily}
       rfc8078: planned
       rfc9615: planned

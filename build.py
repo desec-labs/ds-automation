@@ -165,12 +165,18 @@ def _flatten_rows(raw_rows):
 
 
 def _normalise_cell(raw, row, where):
-    """Return {'value', 'text', 'note', 'footnotes'} for one cell."""
-    cell = {"value": None, "text": None, "note": None, "footnotes": []}
+    """Return {'value', 'text', 'see', 'note', 'footnotes'} for one cell."""
+    cell = {"value": None, "text": None, "see": None, "note": None, "footnotes": []}
     if row["kind"] == "text":
         if isinstance(raw, dict):
-            raise DataError(f"{where}: expected plain text")
-        cell["text"] = str(raw)
+            if "text" not in raw or set(raw) - {"text", "see"}:
+                raise DataError(f"{where}: expected plain text, or a mapping with 'text' and 'see'")
+            see = raw.get("see")
+            if see is not None and not re.fullmatch(r"#[a-z][a-z0-9-]*", str(see)):
+                raise DataError(f"{where}: 'see' must be an anchor on the page, such as '#gtlds'")
+            cell["text"], cell["see"] = str(raw["text"]), see
+        else:
+            cell["text"] = str(raw)
         return cell
     if isinstance(raw, dict):
         unknown = set(raw) - {"value", "note", "footnotes"}
@@ -385,7 +391,11 @@ def cell_html(cell, extra_class="", layout="wide"):
         return f'<td class="{" ".join(classes)}"></td>'
     if cell["text"] is not None:
         classes.append("text")
-        return f'<td class="{" ".join(classes)}">{inline(cell["text"])}</td>'
+        text = inline(cell["text"])
+        if cell["see"]:
+            # Like a footnote mark, but it leads to a section of the page.
+            text += f'<sup class="fn fn-see"><a href="{esc(cell["see"])}" aria-label="More on this below">*</a></sup>'
+        return f'<td class="{" ".join(classes)}">{text}</td>'
     mark, spoken = VALUES[cell["value"]]
     classes.append(f'v-{cell["value"]}')
     parts = [f'<span class="mark" aria-hidden="true">{mark}</span><span class="sr-only">{spoken}</span>']
