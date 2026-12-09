@@ -203,6 +203,7 @@ p { margin: 0 0 1rem; }
 
 .impl-wide, .back-wide { display: none; }
 .impl-narrow h3:first-child { margin-top: 0.5rem; }
+.impl-narrow h3 .detail { margin-left: 0.3rem; font-weight: 400; font-size: 0.85rem; color: var(--muted); }
 @media (min-width: 90rem) {
   .impl-wide { display: block; }
   .back-wide { display: inline; }
@@ -267,7 +268,11 @@ p { margin: 0 0 1rem; }
   font-weight: 650;
   text-transform: uppercase;
   white-space: nowrap;
+  vertical-align: middle;
 }
+.impl thead .side .detail { text-transform: none; }
+/* An internationalised TLD: its title gives the A-label. */
+.impl thead .idn { cursor: help; }
 .impl thead .detail { display: block; font-weight: 400; font-size: 0.78rem; color: var(--muted); white-space: nowrap; }
 
 .impl .label {

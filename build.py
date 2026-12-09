@@ -85,6 +85,10 @@ SIDES = {
     "parent": "Parent side: registries",
     "child": "Child side: DNS operators",
 }
+# Remark set small under or after a side's title.
+SIDE_DETAILS = {
+    "parent": "grouped by platform",
+}
 # value -> (mark shown in the cell, text for screen readers)
 VALUES = {
     "yes": ("✓", "yes"),
@@ -364,10 +368,27 @@ def side_cells(row, side, ops, edge=False, layout="wide"):
     ]
 
 
+def name_html(name):
+    """An operator's name, possibly several TLDs separated by slashes. An
+    internationalised TLD shows its A-label (xn--...) on hover. A browser does
+    not break a line at "/.", so a list of two stays on one line; a longer one
+    may wrap in the middle."""
+    parts = str(name).split("/")
+    out = []
+    for part in parts:
+        text = inline(part)
+        if not part.isascii() and re.fullmatch(r"\.[^\s.]+", part):
+            alabel = "." + part[1:].encode("idna").decode("ascii")
+            text = f'<span class="idn" title="{esc(alabel)}">{text}</span>'
+        out.append(text)
+    middle = len(parts) // 2 if len(parts) > 2 else 0
+    return "".join(("/<wbr>" if i == middle else "/") + text if i else text for i, text in enumerate(out))
+
+
 def operator_th(op, extra_class=""):
     detail = f'<span class="detail">{inline(op["detail"])}</span>' if op["detail"] else ""
     cls = f' class="{extra_class}"' if extra_class else ""
-    return f'<th scope="col"{cls}>{detail}{inline(op["name"])}</th>'
+    return f'<th scope="col"{cls}>{detail}{name_html(op["name"])}</th>'
 
 
 # --------------------------------------------------------------------------
@@ -396,8 +417,8 @@ def combined_table(data):
     populated = {(r["group"], s) for r in data["rows"] for s in SIDES if r["group"] and r["labels"][s]}
 
     out = ['<table class="impl impl-combined">', colgroup(len(parents), len(children)), "<thead>", "<tr>"]
-    out.append(f'<th class="side s-parent" colspan="{len(parents) + 1}" scope="colgroup">{esc(SIDES["parent"])}</th>')
-    out.append(f'<th class="side s-child edge" colspan="{len(children) + 1}" scope="colgroup">{esc(SIDES["child"])}</th>')
+    out.append(f'<th class="side s-parent" colspan="{len(parents) + 1}" scope="colgroup">{esc(SIDES["parent"])}{side_detail("parent")}</th>')
+    out.append(f'<th class="side s-child edge" colspan="{len(children) + 1}" scope="colgroup">{esc(SIDES["child"])}{side_detail("child")}</th>')
     out.append("</tr>\n<tr>")
     out.append('<td class="corner s-parent"></td>')
     out.extend(operator_th(op, edge(op)) for op in ops)
@@ -563,11 +584,16 @@ def image_page(data, table_only=False):
 """
 
 
+def side_detail(side):
+    """A side's remark, set small with its title."""
+    return f' <span class="detail">{esc(SIDE_DETAILS[side])}</span>' if side in SIDE_DETAILS else ""
+
+
 def index_page(data):
     gtld, gtld_updated = fragment("gtld-status.html")
     asof = f'<p class="asof">As of {long_date(gtld_updated)}</p>' if gtld_updated else ""
     sides = "\n".join(
-        f'<h3>{esc(title)}</h3>\n<div class="scroll ops-{sum(o["side"] == side for o in data["operators"])}">\n{side_table(data, side)}\n</div>'
+        f'<h3>{esc(title)}{side_detail(side)}</h3>\n<div class="scroll ops-{sum(o["side"] == side for o in data["operators"])}">\n{side_table(data, side)}\n</div>'
         for side, title in SIDES.items()
     )
     body = f"""  <header class="wrap hero">

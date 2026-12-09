@@ -191,7 +191,7 @@ operators:
       manual-interface: no
 
   - id: swiss
-    name: .swiss
+    name: .swiss/.сайт/.онлайн/.بازار
     side: parent
     cells:
       launch: "(2027)"
