@@ -6,7 +6,8 @@ Reads data/implementations.yaml and the HTML fragments in content/, and writes
   site/<guide>/index.html                the getting-started guides (see GUIDES)
   site/<guide>/<pdf>                     each guide as PDF (with --pdf-browser)
   site/<PNG_NAME>                        the table as an image (with --pdf-browser)
-  site/<PNG_TABLE_ONLY_NAME>             the same without title, notes and source;
+  site/<PNG_TABLE_ONLY_NAME>             the same without title, notes and source,
+                                         with the date it was generated instead;
                                          published but not linked from the page
   site/implementations.json              the table data, normalised
 
@@ -666,11 +667,11 @@ def layout(*, title, description, canonical, base, body):
 
 def image_page(data, table_only=False):
     """The table on its own, rendered to PNG: with title, notes and source
-    line, or with `table_only` just the table."""
+    line, or with `table_only` just the table and the date of the build."""
     title = "" if table_only else (
         '<p class="shot-title">DS automation: implementations at registries and DNS operators</p>'
     )
-    below = "" if table_only else (
+    below = f'<p class="shot-source">Generated on {long_date(date.today())}</p>' if table_only else (
         f'{notes_html(data)}\n    <p class="shot-source">As of {long_date(data["updated"])} · {SITE_URL}</p>'
     )
     return f"""<!DOCTYPE html>
