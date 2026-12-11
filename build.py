@@ -718,7 +718,7 @@ def index_page(data):
       DNS operator publishes in the child zone, so enabling DNSSEC, rolling keys and changing
       operators need no manual steps. {rfc_link(10026)} (BCP&nbsp;246) describes how to operate it.
     </p>
-    <p class="lead">
+    <p class="lead-more">
       This matters most when the signing algorithm has to change. Once an algorithm is no
       longer considered secure, every domain using it has to be signed with a new one and
       then needs a new DS record. Manual DS updates, one domain at a time, do not scale to

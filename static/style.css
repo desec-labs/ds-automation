@@ -167,7 +167,8 @@ h1 {
   color: var(--muted);
   text-wrap: pretty;
 }
-.lead + .lead { margin-top: 0.9rem; }
+/* What follows the lead, set smaller. */
+.lead-more { margin: 0.9rem 0 0; max-width: 46rem; font-size: 0.95rem; color: var(--muted); text-wrap: pretty; }
 .meta { margin: 0.75rem 0 0; font-size: 0.9rem; color: var(--muted); }
 
 .jump { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.5rem; }
