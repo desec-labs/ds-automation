@@ -720,10 +720,10 @@ def index_page(data):
     </p>
     <p class="lead">
       This matters most when the signing algorithm has to change. Once an algorithm is no
-      longer considered secure, every domain using it needs a new DS record. Manual
-      updates, one domain at a time, do not scale to that; with DS automation, the DNS
-      operator can do it for all its zones at once. The coming transition to post-quantum
-      algorithms will be such a change.
+      longer considered secure, every domain using it has to be signed with a new one and
+      then needs a new DS record. Manual DS updates, one domain at a time, do not scale to
+      that; with DS automation, the DNS operator can do them for all its zones at once.
+      The coming transition to post-quantum algorithms will be such a change.
     </p>
     <nav class="jump" aria-label="On this page">
       <a href="#implementations">Implementations</a>

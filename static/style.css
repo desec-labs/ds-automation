@@ -571,6 +571,8 @@ footer p:first-of-type { display: block; }
   .pull p { display: inline; }
   .pull cite { display: inline; margin: 0 0 0 0.5rem; font-size: 8.5pt; white-space: nowrap; }
   .callout { margin-top: 0.7rem; padding: 0.45rem 0.75rem; border-radius: 6px; background: #fff3cf; }
+  /* The briefing is one page; the tighter lines keep it there. */
+  .guide-decision-makers { line-height: 1.38; }
   .guide-decision-makers h2 { margin-top: 0.7rem; }
   .guide-decision-makers .sources { margin-top: 0.5rem; }
   .asks { grid-template-columns: 1fr 1fr; gap: 0.6rem; }

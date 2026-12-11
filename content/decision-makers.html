@@ -1,7 +1,7 @@
 <!--
   Body of the briefing for decision makers. build.py wraps it in the page
   layout; {{table}} is replaced with a link. Change the date when you edit it.
-  updated: 2026-12-08
+  updated: 2026-12-11
 -->
 <p>
   DNSSEC lets anyone verify that the DNS answers for a domain are authentic.
@@ -71,9 +71,10 @@
   <h2>Why now</h2>
   <p>
     Once a signing algorithm is no longer considered secure, every domain using
-    it needs a new DS record. Manual updates, one domain at a time, do not
-    scale to that; with DS automation, the DNS provider does it for all its
-    zones at once. The coming post-quantum transition will be such a change.
+    it has to be signed with a new one and then needs a new DS record. Manual
+    DS updates, one domain at a time, do not scale to that; with DS automation,
+    the DNS provider does them for all its zones at once. The coming
+    post-quantum transition will be such a change.
   </p>
 </div>
 
