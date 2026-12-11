@@ -10,6 +10,7 @@
 #   planned     planned, not yet in production     shown as (✓)
 #   planned-no  planned launch without the feature shown as (✗)
 #   unknown     not known                          shown as  ?
+#   na          does not apply to this operator    shown as  —
 #   (omit the row for an operator when it does not apply)
 #
 # A cell is either a bare value (`rfc8078: yes`) or a mapping with any of
@@ -201,13 +202,12 @@ operators:
       cds-cdnskey: {value: no, note: CDS only}
       cross-ns: no
       ttl-reduction: no
-      registry-lock: unknown
-      registrar-notification: unknown
-      manual-interface: unknown
+      registry-lock: {value: na, note: no lock}
+      registrar-notification: no
+      manual-interface: no
     sources:
+      - from: "the operator, out of band"
       - from: "https://centralnic.support/hc/en-gb/articles/5957742209309-Automated-DNSSEC-Configuration-CDS-scanning"
-      - what: .fo works the same way as .sk
-        from: "the operator, out of band"
 
   - id: uz
     name: .uz
@@ -362,10 +362,7 @@ operators:
     sources:
       - what: "CDS/CDNSKEY publication, launch year"
         from: "presentation at ICANN 68, https://archive.icann.org/meetings/icann68/files/content=t_attachment,f_%22Dickson%20GoDaddy%20ICANN68%20DNSSEC%20Slides-v1_1.pdf%22/Dickson%20GoDaddy%20ICANN68%20DNSSEC%20Slides-v1_1.pdf"
-      - what: CDS/CDNSKEY publication
-        from: "the operator, out of band"
-      - what: "authenticated bootstrapping, notifications"
-        from: no support known
+      - from: "the operator, out of band"
 
   - id: desec
     name: deSEC

@@ -328,7 +328,7 @@ p { margin: 0 0 1rem; }
 .impl .mark { font-size: 1.05rem; }
 .v-yes .mark, .mark.v-yes, .v-planned .mark, .mark.v-planned { color: var(--yes); }
 .v-no .mark, .mark.v-no, .v-planned-no .mark, .mark.v-planned-no { color: var(--no); }
-.v-unknown .mark { color: var(--muted); }
+.v-unknown .mark, .v-na .mark { color: var(--muted); }
 .impl .note { display: block; margin-top: 0.1rem; font-size: 0.78rem; color: var(--muted); text-wrap: balance; }
 .impl .text { font-variant-numeric: tabular-nums; text-wrap: balance; }
 .fn { margin-left: 0.1rem; font-size: 0.7rem; line-height: 0; }

@@ -97,6 +97,7 @@ VALUES = {
     "planned": ("(✓)", "planned"),
     "planned-no": ("(✗)", "planned without"),
     "unknown": ("?", "unknown"),
+    "na": ("—", "not applicable"),
 }
 
 esc = html.escape
