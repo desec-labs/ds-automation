@@ -44,7 +44,7 @@
 #   not_applicable: {child: "text shown greyed out"}
 
 # Date the information was last reviewed (YYYY-MM-DD).
-updated: 2026-12-09
+updated: 2026-12-11
 
 groups:
   rir: |-
@@ -189,7 +189,7 @@ operators:
       - from: "the operator, out of band"
 
   - id: sk
-    name: .sk
+    name: .fo/.sk
     side: parent
     cells:
       launch: "2020"
@@ -206,6 +206,8 @@ operators:
       manual-interface: unknown
     sources:
       - from: "https://centralnic.support/hc/en-gb/articles/5957742209309-Automated-DNSSEC-Configuration-CDS-scanning"
+      - what: .fo works the same way as .sk
+        from: "the operator, out of band"
 
   - id: uz
     name: .uz
